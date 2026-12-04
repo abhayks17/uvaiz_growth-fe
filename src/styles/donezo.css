@@ -1,0 +1,770 @@
+/* Donezo / Pupa Transformation Modern Theme */
+:root {
+  --pupa-forest-dark: #1B4332;
+  --pupa-forest-mid: #2D6A4F;
+  --pupa-forest-light: #52B788;
+  --pupa-forest-soft: #D8F3DC;
+  --pupa-bg: #F4F6F8;
+  --pupa-surface: #FFFFFF;
+  --pupa-sidebar-bg: #F4F5F7;
+  --pupa-border: #E5E7EB;
+  --pupa-text-dark: #111827;
+  --pupa-text-muted: #6B7280;
+  --pupa-radius-card: 20px;
+  --pupa-radius-pill: 9999px;
+  --pupa-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --pupa-shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.06);
+}
+
+/* Standalone App Layout */
+.donezo-app-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: var(--pupa-bg);
+  font-family: 'Source Sans 3', 'Source Sans Pro', Arial, Helvetica, sans-serif;
+  color: var(--pupa-text-dark);
+  overflow-x: hidden;
+}
+
+/* Donezo Standalone Sidebar */
+.donezo-sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--pupa-sidebar-bg);
+  border-right: 1px solid var(--pupa-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.75rem 1.25rem;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+.donezo-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0 0.5rem 1.75rem 0.5rem;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 1.5rem;
+}
+
+.donezo-sidebar-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1B4332;
+  color: #52B788;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.2rem;
+  border: 3px solid #D8F3DC;
+}
+
+.donezo-sidebar-brand-text {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.3px;
+}
+
+.donezo-sidebar-section-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #9CA3AF;
+  font-weight: 700;
+  padding: 0 0.75rem;
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+.donezo-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.donezo-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #4B5563;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+
+.donezo-sidebar-item:hover {
+  background: #EAEFF2;
+  color: #111827;
+}
+
+.donezo-sidebar-item.active {
+  background: #FFFFFF;
+  color: #1B4332;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.donezo-sidebar-item.exit-btn {
+  color: #047857;
+  background: #E8F5E9;
+  border: 1px solid #C7E8D3;
+  margin-top: 0.5rem;
+}
+
+.donezo-sidebar-item.exit-btn:hover {
+  background: #D8F3DC;
+  transform: translateX(-2px);
+}
+
+/* Main Area */
+.donezo-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.donezo-top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2.5rem;
+  background: #ffffff;
+  border-bottom: 1px solid var(--pupa-border);
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.donezo-content-body {
+  padding: 2rem 2.5rem 3.5rem 2.5rem;
+  flex: 1;
+}
+
+/* Search Bar */
+.donezo-search-wrapper {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+
+.donezo-search-input {
+  width: 100%;
+  padding: 0.75rem 1rem 0.75rem 2.85rem;
+  background: #F8F9FA;
+  border: 1px solid #E5E7EB;
+  border-radius: var(--pupa-radius-pill);
+  font-size: 0.9rem;
+  color: var(--pupa-text-dark);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.donezo-search-input:focus {
+  background: #ffffff;
+  border-color: var(--pupa-forest-light);
+  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.15);
+}
+
+.donezo-search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9CA3AF;
+}
+
+/* Action Buttons */
+.donezo-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.donezo-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--pupa-forest-dark);
+  color: #ffffff;
+  border: none;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--pupa-radius-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+}
+
+.donezo-btn-primary:hover {
+  background: #143527;
+  transform: translateY(-1px);
+}
+
+.donezo-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--pupa-surface);
+  color: var(--pupa-text-dark);
+  border: 1px solid var(--pupa-border);
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--pupa-radius-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--pupa-shadow-sm);
+}
+
+.donezo-btn-secondary:hover {
+  background: #F9FAFB;
+  border-color: #D1D5DB;
+}
+
+/* Metrics Row */
+.donezo-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.donezo-card-highlight {
+  background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);
+  color: #ffffff;
+  border-radius: var(--pupa-radius-card);
+  padding: 1.5rem;
+  box-shadow: 0 10px 25px -5px rgba(27, 67, 50, 0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.donezo-card-highlight .metric-title {
+  font-size: 0.9rem;
+  color: #D8F3DC;
+  font-weight: 500;
+  margin: 0;
+}
+
+.donezo-card-highlight .metric-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0.75rem 0;
+}
+
+.donezo-card-highlight .metric-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: var(--pupa-radius-pill);
+  color: #ffffff;
+  width: fit-content;
+}
+
+.donezo-metric-card {
+  background: var(--pupa-surface);
+  border: 1px solid var(--pupa-border);
+  border-radius: var(--pupa-radius-card);
+  padding: 1.5rem;
+  box-shadow: var(--pupa-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.donezo-metric-card .metric-title {
+  font-size: 0.9rem;
+  color: var(--pupa-text-muted);
+  font-weight: 500;
+  margin: 0;
+}
+
+.donezo-metric-card .metric-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--pupa-text-dark);
+  margin: 0.75rem 0;
+}
+
+.donezo-metric-card .metric-sub {
+  font-size: 0.8rem;
+  color: var(--pupa-text-muted);
+}
+
+/* Card Surface / Panels */
+.donezo-panel {
+  background: var(--pupa-surface);
+  border: 1px solid var(--pupa-border);
+  border-radius: var(--pupa-radius-card);
+  padding: 1.75rem;
+  box-shadow: var(--pupa-shadow-sm);
+  margin-bottom: 2rem;
+}
+
+.donezo-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.donezo-panel-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--pupa-text-dark);
+  margin: 0;
+}
+
+.donezo-panel-subtitle {
+  font-size: 0.88rem;
+  color: var(--pupa-text-muted);
+  margin: 0.25rem 0 0 0;
+}
+
+/* Tasks Cards Grid */
+.donezo-tasks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1.5rem;
+}
+
+.donezo-task-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E5E7EB;
+  border-radius: var(--pupa-radius-card);
+  padding: 1.75rem;
+  box-shadow: var(--pupa-shadow-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.donezo-task-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--pupa-forest-light);
+  box-shadow: var(--pupa-shadow-md);
+}
+
+.donezo-task-card.active-card {
+  border-color: var(--pupa-forest-dark);
+  box-shadow: 0 0 0 2px var(--pupa-forest-dark);
+}
+
+/* Organisations Grid */
+.donezo-org-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1.25rem;
+}
+
+.donezo-org-card {
+  background: var(--pupa-surface);
+  border: 1.5px solid var(--pupa-border);
+  border-radius: var(--pupa-radius-card);
+  padding: 1.5rem;
+  box-shadow: var(--pupa-shadow-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.donezo-org-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--pupa-forest-light);
+  box-shadow: var(--pupa-shadow-md);
+}
+
+.donezo-org-card.selected {
+  border-color: var(--pupa-forest-dark);
+  background: #FAFDFB;
+  box-shadow: 0 0 0 2px var(--pupa-forest-dark);
+}
+
+.donezo-org-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.donezo-org-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #E8F5E9;
+  color: var(--pupa-forest-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.donezo-org-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--pupa-text-dark);
+  margin: 0;
+}
+
+.donezo-org-code {
+  font-size: 0.78rem;
+  color: var(--pupa-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.donezo-org-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  background: #F8F9FA;
+  padding: 0.75rem;
+  border-radius: 12px;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.donezo-org-breakdown-item span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--pupa-text-muted);
+}
+
+.donezo-org-breakdown-item strong {
+  font-size: 1rem;
+  color: var(--pupa-text-dark);
+}
+
+/* Division Filter Pills */
+.donezo-division-filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.donezo-filter-pill {
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--pupa-radius-pill);
+  border: 1px solid var(--pupa-border);
+  background: var(--pupa-surface);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pupa-text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.donezo-filter-pill:hover {
+  background: #F3F4F6;
+}
+
+.donezo-filter-pill.active {
+  background: var(--pupa-forest-dark);
+  color: #ffffff;
+  border-color: var(--pupa-forest-dark);
+}
+
+/* Badges */
+.donezo-badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--pupa-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.donezo-badge-seniormanagers {
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.donezo-badge-managers {
+  background: #E0E7FF;
+  color: #3730A3;
+}
+
+.donezo-badge-teamlead {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.donezo-badge-teammembers {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.donezo-badge-managerial {
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.donezo-badge-submanagerial {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.donezo-badge-general,
+.donezo-badge-generalemployee {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+/* Data Table */
+.donezo-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.donezo-table th {
+  padding: 0.85rem 1rem;
+  background: #F9FAFB;
+  color: var(--pupa-text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--pupa-border);
+}
+
+.donezo-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #F3F4F6;
+  color: var(--pupa-text-dark);
+  vertical-align: middle;
+}
+
+.donezo-table tr:hover td {
+  background: #FAFBFC;
+}
+
+/* Courseflow Evaluation Accordion Table Styles */
+.eval-card-item {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.eval-card-item:hover {
+  border-color: #CBD5E1;
+}
+
+.eval-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem 1.5rem;
+  cursor: pointer;
+  background: #FFFFFF;
+}
+
+.eval-card-header.expanded {
+  background: #F8FAFC;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.eval-card-body {
+  padding: 1.75rem;
+  background: #FFFFFF;
+}
+
+/* Modals */
+.donezo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 1.5rem;
+}
+
+.donezo-modal-card {
+  background: var(--pupa-surface);
+  border-radius: var(--pupa-radius-card);
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+  padding: 2rem;
+}
+
+.donezo-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.donezo-modal-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.donezo-form-group {
+  margin-bottom: 1.25rem;
+}
+
+.donezo-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pupa-text-dark);
+  margin-bottom: 0.4rem;
+}
+
+.donezo-label .req {
+  color: #EF4444;
+}
+
+.donezo-input, .donezo-select {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--pupa-border);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  background: #FAFBFC;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.donezo-input:focus, .donezo-select:focus {
+  border-color: var(--pupa-forest-light);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.15);
+}
+
+.donezo-dropzone {
+  border: 2px dashed #D1D5DB;
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+  background: #F9FAFB;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.donezo-dropzone:hover {
+  border-color: var(--pupa-forest-mid);
+  background: #F3FAF5;
+}
+
+.donezo-mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  background: #ffffff;
+  border-bottom: 1px solid var(--pupa-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+@media (max-width: 768px) {
+  .donezo-mobile-bar {
+    display: flex;
+  }
+
+  .donezo-hamburger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .donezo-app-layout {
+    flex-direction: column;
+    position: relative;
+  }
+
+  .donezo-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.2);
+  }
+
+  .donezo-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .donezo-mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 999;
+  }
+
+  .donezo-top-nav {
+    padding: 0.85rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .donezo-search-wrapper {
+    order: 3;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .donezo-actions {
+    gap: 0.4rem;
+  }
+
+  .donezo-actions .donezo-btn-primary,
+  .donezo-actions .donezo-btn-secondary {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .donezo-content-body {
+    padding: 1.25rem 0.85rem 3rem 0.85rem;
+  }
+
+  .donezo-metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .donezo-panel {
+    padding: 1.15rem;
+    border-radius: 16px;
+  }
+
+  .donezo-modal-card {
+    padding: 1.25rem;
+  }
+}
+
