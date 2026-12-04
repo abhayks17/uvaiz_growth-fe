@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
 import '../styles/Login.css';
 import '../styles/PupaLogin.css';
 import { getHomePathForRole } from '../App';
+import pupaApi from '../services/pupaApi';
 
 export default function PupaLogin() {
   const navigate = useNavigate();
@@ -14,7 +14,6 @@ export default function PupaLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL || 'https://uvaiz-growth-be.onrender.com/api';
   const isSpectatorCode = email.trim().toUpperCase().startsWith('SPEC-');
 
   useEffect(() => {
@@ -45,7 +44,7 @@ export default function PupaLogin() {
     setError('');
 
     try {
-      const res = await axios.post(`${apiBase}/auth/login`, {
+      const res = await pupaApi.login({
         email: isSpectatorCode ? trimmedIdentifier.toUpperCase() : trimmedIdentifier.toLowerCase(),
         password,
       });

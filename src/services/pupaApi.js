@@ -1,7 +1,8 @@
 import axios from 'axios';
 import * as XLSX from 'xlsx';
 
-const API_BASE = 'https://uvaiz-growth-be.onrender.com/api';
+export const API_BASE = 'https://uvaiz-growth-be.onrender.com/api';
+export const API_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
 
 export const DEFAULT_PUPA_DIVISIONS = [
   'Senior managers',
@@ -90,6 +91,9 @@ const getAuthHeaders = () => {
 };
 
 export const pupaApi = {
+  // --- Auth APIs ---
+  login: (data) => axios.post(`${API_BASE}/auth/login`, data),
+
   // --- Admin Organization APIs ---
   getOrganizations: () => axios.get(`${API_BASE}/pupa/admin/organizations`, getAuthHeaders()),
   getOrganizationById: (id) => axios.get(`${API_BASE}/pupa/admin/organizations/${id}`, getAuthHeaders()),

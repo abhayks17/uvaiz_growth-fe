@@ -16,11 +16,9 @@ import {
   UserPlus,
   UserCircle,
 } from 'lucide-react';
-import pupaApi from '../services/pupaApi';
+import pupaApi, { API_ORIGIN } from '../services/pupaApi';
 import PupaVideoPlayer from './PupaVideoPlayer';
 import { compressImageFile, formatFileSize } from '../utils/mediaCompress';
-
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://uvaiz-growth-be.onrender.com/api').replace(/\/api\/?$/, '');
 
 function resolveMediaUrl(url) {
   if (!url) return '';

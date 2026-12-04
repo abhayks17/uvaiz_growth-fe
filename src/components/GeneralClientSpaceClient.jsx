@@ -10,7 +10,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import pupaApi from '../services/pupaApi';
+import pupaApi, { API_ORIGIN } from '../services/pupaApi';
 import PupaVideoPlayer from './PupaVideoPlayer';
 import { compressImageFile, formatFileSize } from '../utils/mediaCompress';
 
@@ -21,8 +21,6 @@ const POST_CATEGORIES = [
   { value: 'resource', label: 'Resource', bg: '#EFF6FF', color: '#1D4ED8' },
   { value: 'notice', label: 'Notice', bg: '#FEF3C7', color: '#92400E' },
 ];
-
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://uvaiz-growth-be.onrender.com/api').replace(/\/api\/?$/, '');
 
 function resolveMediaUrl(url) {
   if (!url) return '';
