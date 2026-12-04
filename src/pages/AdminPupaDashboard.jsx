@@ -156,9 +156,7 @@ export default function AdminPupaDashboard() {
     <div className="donezo-container">
       {/* 1. Header with Donezo styling & Back Button */}
       <header className="donezo-header">
-        <div className="donezo-brand-section">
-          <span style={{ fontWeight: 900, fontSize: '1.25rem', letterSpacing: '0.06em', color: '#1B4332' }}>PUPA Admin</span>
-        </div>
+
 
         {/* Global Search */}
         <div className="donezo-search-wrapper">
