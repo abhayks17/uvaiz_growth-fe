@@ -20,7 +20,7 @@ import pupaApi from '../services/pupaApi';
 import PupaVideoPlayer from './PupaVideoPlayer';
 import { compressImageFile, formatFileSize } from '../utils/mediaCompress';
 
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://uvaiz-growth-be.onrender.com/api').replace(/\/api\/?$/, '');
 
 function resolveMediaUrl(url) {
   if (!url) return '';
@@ -1045,13 +1045,13 @@ export default function GeneralClientSpaceAdmin({ organization, isOpen, onClose 
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.6rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                            {post.authorAvatar ? (
-                              <img
-                                src={resolveMediaUrl(post.authorAvatar)}
-                                alt={post.authorName}
-                                style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1px solid #E2E8F0' }}
-                              />
-                            ) : (
+                        {post.authorAvatar ? (
+                          <img
+                            src={resolveMediaUrl(post.authorAvatar)}
+                            alt={post.authorName}
+                            style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1px solid #E2E8F0' }}
+                          />
+                        ) : (
                           <div
                             style={{
                               width: 34,
@@ -1067,264 +1067,264 @@ export default function GeneralClientSpaceAdmin({ organization, isOpen, onClose 
                               flexShrink: 0,
                             }}
                           >
-                                {(post.authorName || 'U').slice(0, 2).toUpperCase()}
-                              </div>
-                            )}
-                            <div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                                <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#111827' }}>
-                                  {post.authorName}
+                            {(post.authorName || 'U').slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#111827' }}>
+                              {post.authorName}
+                            </span>
+                            {
+                              post.authorTitle && (
+                                <span
+                                  style={{
+                                    fontSize: '0.68rem',
+                                    fontWeight: 700,
+                                    padding: '2px 7px',
+                                    borderRadius: '999px',
+                                    background: '#1B4332',
+                                    color: '#FFFFFF',
+                                  }}
+                                >
+                                  {post.authorTitle}
                                 </span>
-                                  {
-                                    post.authorTitle && (
-                                      <span
-                                        style={{
-                                          fontSize: '0.68rem',
-                                          fontWeight: 700,
-                                          padding: '2px 7px',
-                                          borderRadius: '999px',
-                                          background: '#1B4332',
-                                          color: '#FFFFFF',
-                                        }}
-                                      >
-                                        {post.authorTitle}
-                                      </span>
-                                    )
-                                  }
-                                  < span
+                              )
+                            }
+                            < span
                               style={{
+                                fontSize: '0.68rem',
+                                fontWeight: 700,
+                                padding: '2px 7px',
+                                borderRadius: '999px',
+                                background: badge.bg,
+                                color: badge.color,
+                              }}
+                            >
+                              {badge.label}
+                            </span>
+                            {post.isBroadcast && (
+                              <span
+                                style={{
                                   fontSize: '0.68rem',
                                   fontWeight: 700,
                                   padding: '2px 7px',
                                   borderRadius: '999px',
-                                  background: badge.bg,
-                                  color: badge.color,
-                                }}
-                            >
-                                {badge.label}
-                              </span>
-                              {post.isBroadcast && (
-                                <span
-                                  style={{
-                                    fontSize: '0.68rem',
-                                    fontWeight: 700,
-                                    padding: '2px 7px',
-                                    borderRadius: '999px',
-                                    background: '#DBEAFE',
-                                    color: '#1D4ED8',
-                                  }}
-                                >
-                                  Broadcast
-                                </span>
-                              )}
-                              {post.pinned && (
-                                <span
-                                  style={{
-                                    fontSize: '0.68rem',
-                                    fontWeight: 700,
-                                    padding: '2px 7px',
-                                    borderRadius: '999px',
-                                    background: '#FEF3C7',
-                                    color: '#B45309',
-                                  }}
-                                >
-                                  Pinned
-                                </span>
-                              )}
-                            </div>
-                            <div style={{ fontSize: '0.73rem', color: '#9CA3AF', marginTop: 2 }}>
-                              {new Date(post.createdAt).toLocaleString('en-IN', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div style={{ display: 'flex', gap: '0.35rem' }}>
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePin(post._id)}
-                            title={post.pinned ? 'Unpin' : 'Pin'}
-                            style={{
-                              border: '1px solid #E5E7EB',
-                              background: post.pinned ? '#FEF3C7' : '#F9FAFB',
-                              color: post.pinned ? '#B45309' : '#6B7280',
-                              borderRadius: '8px',
-                              padding: '5px 7px',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <Pin size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeletePost(post._id)}
-                            title="Delete post"
-                            style={{
-                              border: '1px solid #FECACA',
-                              background: '#FEF2F2',
-                              color: '#DC2626',
-                              borderRadius: '8px',
-                              padding: '5px 7px',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </div>
-
-                      {post.title && (
-                        <h4 style={{ margin: '0 0 0.35rem', fontSize: '0.98rem', fontWeight: 800, color: '#111827' }}>
-                          {post.title}
-                        </h4>
-                      )}
-
-                      {post.content && (
-                        <p style={{ margin: 0, fontSize: '0.88rem', color: '#374151', whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>
-                          {post.content}
-                        </p>
-                      )}
-
-                      {post.imageUrl && (
-                        <div style={{ marginTop: '0.7rem' }}>
-                          <a href={resolveMediaUrl(post.imageUrl)} target="_blank" rel="noopener noreferrer">
-                            <img
-                              src={resolveMediaUrl(post.imageUrl)}
-                              alt={post.title || 'Attached photo'}
-                              loading="lazy"
-                              decoding="async"
-                              style={{ maxWidth: '100%', maxHeight: '380px', borderRadius: '12px', border: '1px solid #E5E7EB', objectFit: 'contain', display: 'block' }}
-                            />
-                          </a>
-                        </div>
-                      )}
-
-                      {post.videoUrl && (
-                        <div style={{ marginTop: '0.7rem' }}>
-                          {post.videoType === 'youtube' || post.videoType === 'vimeo' ? (
-                            <PupaVideoPlayer videoUrl={resolveMediaUrl(post.videoUrl)} />
-                          ) : (
-                            <video
-                              src={resolveMediaUrl(post.videoUrl)}
-                              poster={post.videoThumbnailUrl ? resolveMediaUrl(post.videoThumbnailUrl) : undefined}
-                              controls
-                              preload="none"
-                              playsInline
-                              style={{ width: '100%', maxHeight: '380px', borderRadius: '12px', background: '#000', border: '1px solid #E5E7EB' }}
-                            />
-                          )}
-                        </div>
-                      )}
-
-                      {post.linkUrl && (
-                        <a
-                          href={post.linkUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 5,
-                            marginTop: '0.65rem',
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            color: '#2563EB',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          <ExternalLink size={14} /> {post.linkUrl}
-                        </a>
-                      )}
-
-                      {/* Comments Thread */}
-                      <div style={{ marginTop: '0.9rem', paddingTop: '0.8rem', borderTop: '1px solid #F1F5F9' }}>
-                        {(post.comments || []).length > 0 && (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '0.7rem' }}>
-                            {post.comments.map((c) => (
-                              <div
-                                key={c._id}
-                                style={{
-                                  background: '#F8FAFC',
-                                  borderRadius: '10px',
-                                  padding: '0.55rem 0.75rem',
-                                  fontSize: '0.82rem',
+                                  background: '#DBEAFE',
+                                  color: '#1D4ED8',
                                 }}
                               >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                                  <strong style={{ color: '#111827' }}>{c.authorName}</strong>
-                                  {c.authorTitle && (
-                                    <span style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 600 }}>
-                                      {c.authorTitle}
-                                    </span>
-                                  )}
-                                  <span style={{ fontSize: '0.68rem', color: '#94A3B8', marginLeft: 'auto' }}>
-                                    {new Date(c.createdAt).toLocaleString('en-IN', {
-                                      day: '2-digit',
-                                      month: 'short',
-                                      hour: '2-digit',
-                                      minute: '2-digit',
-                                    })}
-                                  </span>
-                                </div>
-                                <div style={{ color: '#334155' }}>{c.text}</div>
-                              </div>
-                            ))}
+                                Broadcast
+                              </span>
+                            )}
+                            {post.pinned && (
+                              <span
+                                style={{
+                                  fontSize: '0.68rem',
+                                  fontWeight: 700,
+                                  padding: '2px 7px',
+                                  borderRadius: '999px',
+                                  background: '#FEF3C7',
+                                  color: '#B45309',
+                                }}
+                              >
+                                Pinned
+                              </span>
+                            )}
                           </div>
-                        )}
-
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                          <input
-                            type="text"
-                            placeholder="Write a reply..."
-                            value={commentInputs[post._id] || ''}
-                            onChange={(e) =>
-                              setCommentInputs((prev) => ({ ...prev, [post._id]: e.target.value }))
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                handleAddComment(post._id);
-                              }
-                            }}
-                            style={{
-                              flex: 1,
-                              padding: '0.45rem 0.75rem',
-                              borderRadius: '8px',
-                              border: '1px solid #D1D5DB',
-                              fontSize: '0.82rem',
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleAddComment(post._id)}
-                            disabled={commentingId === post._id || !(commentInputs[post._id] || '').trim()}
-                            style={{
-                              padding: '0.45rem 0.85rem',
-                              borderRadius: '8px',
-                              border: 'none',
-                              background: '#1B4332',
-                              color: '#FFFFFF',
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Reply
-                          </button>
+                          <div style={{ fontSize: '0.73rem', color: '#9CA3AF', marginTop: 2 }}>
+                            {new Date(post.createdAt).toLocaleString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </div>
                         </div>
                       </div>
+
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePin(post._id)}
+                          title={post.pinned ? 'Unpin' : 'Pin'}
+                          style={{
+                            border: '1px solid #E5E7EB',
+                            background: post.pinned ? '#FEF3C7' : '#F9FAFB',
+                            color: post.pinned ? '#B45309' : '#6B7280',
+                            borderRadius: '8px',
+                            padding: '5px 7px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Pin size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePost(post._id)}
+                          title="Delete post"
+                          style={{
+                            border: '1px solid #FECACA',
+                            background: '#FEF2F2',
+                            color: '#DC2626',
+                            borderRadius: '8px',
+                            padding: '5px 7px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                    );
+
+                    {post.title && (
+                      <h4 style={{ margin: '0 0 0.35rem', fontSize: '0.98rem', fontWeight: 800, color: '#111827' }}>
+                        {post.title}
+                      </h4>
+                    )}
+
+                    {post.content && (
+                      <p style={{ margin: 0, fontSize: '0.88rem', color: '#374151', whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>
+                        {post.content}
+                      </p>
+                    )}
+
+                    {post.imageUrl && (
+                      <div style={{ marginTop: '0.7rem' }}>
+                        <a href={resolveMediaUrl(post.imageUrl)} target="_blank" rel="noopener noreferrer">
+                          <img
+                            src={resolveMediaUrl(post.imageUrl)}
+                            alt={post.title || 'Attached photo'}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ maxWidth: '100%', maxHeight: '380px', borderRadius: '12px', border: '1px solid #E5E7EB', objectFit: 'contain', display: 'block' }}
+                          />
+                        </a>
+                      </div>
+                    )}
+
+                    {post.videoUrl && (
+                      <div style={{ marginTop: '0.7rem' }}>
+                        {post.videoType === 'youtube' || post.videoType === 'vimeo' ? (
+                          <PupaVideoPlayer videoUrl={resolveMediaUrl(post.videoUrl)} />
+                        ) : (
+                          <video
+                            src={resolveMediaUrl(post.videoUrl)}
+                            poster={post.videoThumbnailUrl ? resolveMediaUrl(post.videoThumbnailUrl) : undefined}
+                            controls
+                            preload="none"
+                            playsInline
+                            style={{ width: '100%', maxHeight: '380px', borderRadius: '12px', background: '#000', border: '1px solid #E5E7EB' }}
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {post.linkUrl && (
+                      <a
+                        href={post.linkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          marginTop: '0.65rem',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          color: '#2563EB',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <ExternalLink size={14} /> {post.linkUrl}
+                      </a>
+                    )}
+
+                    {/* Comments Thread */}
+                    <div style={{ marginTop: '0.9rem', paddingTop: '0.8rem', borderTop: '1px solid #F1F5F9' }}>
+                      {(post.comments || []).length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '0.7rem' }}>
+                          {post.comments.map((c) => (
+                            <div
+                              key={c._id}
+                              style={{
+                                background: '#F8FAFC',
+                                borderRadius: '10px',
+                                padding: '0.55rem 0.75rem',
+                                fontSize: '0.82rem',
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                                <strong style={{ color: '#111827' }}>{c.authorName}</strong>
+                                {c.authorTitle && (
+                                  <span style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 600 }}>
+                                    {c.authorTitle}
+                                  </span>
+                                )}
+                                <span style={{ fontSize: '0.68rem', color: '#94A3B8', marginLeft: 'auto' }}>
+                                  {new Date(c.createdAt).toLocaleString('en-IN', {
+                                    day: '2-digit',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </span>
+                              </div>
+                              <div style={{ color: '#334155' }}>{c.text}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <input
+                          type="text"
+                          placeholder="Write a reply..."
+                          value={commentInputs[post._id] || ''}
+                          onChange={(e) =>
+                            setCommentInputs((prev) => ({ ...prev, [post._id]: e.target.value }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleAddComment(post._id);
+                            }
+                          }}
+                          style={{
+                            flex: 1,
+                            padding: '0.45rem 0.75rem',
+                            borderRadius: '8px',
+                            border: '1px solid #D1D5DB',
+                            fontSize: '0.82rem',
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleAddComment(post._id)}
+                          disabled={commentingId === post._id || !(commentInputs[post._id] || '').trim()}
+                          style={{
+                            padding: '0.45rem 0.85rem',
+                            borderRadius: '8px',
+                            border: 'none',
+                            background: '#1B4332',
+                            color: '#FFFFFF',
+                            fontSize: '0.8rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Reply
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
               })
             )}
-                  </div>
-        </div>
+          </div>
         </div>
       </div>
-      );
+    </div>
+  );
 }

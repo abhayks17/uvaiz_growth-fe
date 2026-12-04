@@ -22,7 +22,7 @@ const POST_CATEGORIES = [
   { value: 'notice', label: 'Notice', bg: '#FEF3C7', color: '#92400E' },
 ];
 
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://uvaiz-growth-be.onrender.com/api').replace(/\/api\/?$/, '');
 
 function resolveMediaUrl(url) {
   if (!url) return '';
@@ -301,221 +301,221 @@ export default function GeneralClientSpaceClient({ employee }) {
             </button>
           </div>
 
-        <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            placeholder="Title / subject (optional)..."
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              placeholder="Title / subject (optional)..."
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              style={{
+                flex: 1,
+                minWidth: '180px',
+                padding: '0.55rem 0.8rem',
+                borderRadius: '10px',
+                border: '1px solid #D1D5DB',
+                fontSize: '0.86rem',
+                fontWeight: 600,
+              }}
+            />
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              style={{
+                padding: '0.55rem 0.75rem',
+                borderRadius: '10px',
+                border: '1px solid #D1D5DB',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                background: '#F9FAFB',
+              }}
+            >
+              {POST_CATEGORIES.filter((c) => c.value !== 'notice').map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <textarea
+            rows={3}
+            placeholder="Write an update, ask your coach a question, or share a milestone..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
             style={{
-              flex: 1,
-              minWidth: '180px',
-              padding: '0.55rem 0.8rem',
+              width: '100%',
+              padding: '0.7rem 0.85rem',
               borderRadius: '10px',
               border: '1px solid #D1D5DB',
-              fontSize: '0.86rem',
-              fontWeight: 600,
+              fontSize: '0.88rem',
+              resize: 'vertical',
+              fontFamily: 'inherit',
             }}
           />
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            style={{
-              padding: '0.55rem 0.75rem',
-              borderRadius: '10px',
-              border: '1px solid #D1D5DB',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              background: '#F9FAFB',
-            }}
-          >
-            {POST_CATEGORIES.filter((c) => c.value !== 'notice').map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
 
-        <textarea
-          rows={3}
-          placeholder="Write an update, ask your coach a question, or share a milestone..."
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          style={{
-            width: '100%',
-            padding: '0.7rem 0.85rem',
-            borderRadius: '10px',
-            border: '1px solid #D1D5DB',
-            fontSize: '0.88rem',
-            resize: 'vertical',
-            fontFamily: 'inherit',
-          }}
-        />
+          {/* Media Previews */}
+          {(imagePreview || videoPreview) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
+              {imagePreview && (
+                <div style={{ position: 'relative', display: 'inline-block' }}>
+                  <img
+                    src={imagePreview}
+                    alt="Selected photo"
+                    style={{ maxHeight: 170, maxWidth: '100%', borderRadius: '12px', border: '1px solid #E2E8F0', objectFit: 'cover' }}
+                  />
+                  {imageFile && (
+                    <div style={{ fontSize: '0.68rem', color: '#065F46', fontWeight: 700, marginTop: 3 }}>
+                      Compressed: {formatFileSize(imageFile.size)}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={clearImage}
+                    aria-label="Remove photo"
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      right: 6,
+                      width: 26,
+                      height: 26,
+                      borderRadius: '50%',
+                      border: 'none',
+                      background: 'rgba(15, 23, 42, 0.8)',
+                      color: '#FFFFFF',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+              {videoPreview && (
+                <div style={{ position: 'relative', display: 'inline-block', maxWidth: '320px' }}>
+                  <video
+                    src={videoPreview}
+                    controls
+                    style={{ maxHeight: 170, width: '100%', borderRadius: '12px', border: '1px solid #E2E8F0', background: '#000' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={clearVideo}
+                    aria-label="Remove video"
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      right: 6,
+                      width: 26,
+                      height: 26,
+                      borderRadius: '50%',
+                      border: 'none',
+                      background: 'rgba(15, 23, 42, 0.8)',
+                      color: '#FFFFFF',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
-        {/* Media Previews */}
-        {(imagePreview || videoPreview) && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
-            {imagePreview && (
-              <div style={{ position: 'relative', display: 'inline-block' }}>
-                <img
-                  src={imagePreview}
-                  alt="Selected photo"
-                  style={{ maxHeight: 170, maxWidth: '100%', borderRadius: '12px', border: '1px solid #E2E8F0', objectFit: 'cover' }}
-                />
-                {imageFile && (
-                  <div style={{ fontSize: '0.68rem', color: '#065F46', fontWeight: 700, marginTop: 3 }}>
-                    Compressed: {formatFileSize(imageFile.size)}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={clearImage}
-                  aria-label="Remove photo"
-                  style={{
-                    position: 'absolute',
-                    top: 6,
-                    right: 6,
-                    width: 26,
-                    height: 26,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: 'rgba(15, 23, 42, 0.8)',
-                    color: '#FFFFFF',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            )}
-            {videoPreview && (
-              <div style={{ position: 'relative', display: 'inline-block', maxWidth: '320px' }}>
-                <video
-                  src={videoPreview}
-                  controls
-                  style={{ maxHeight: 170, width: '100%', borderRadius: '12px', border: '1px solid #E2E8F0', background: '#000' }}
-                />
-                <button
-                  type="button"
-                  onClick={clearVideo}
-                  aria-label="Remove video"
-                  style={{
-                    position: 'absolute',
-                    top: 6,
-                    right: 6,
-                    width: 26,
-                    height: 26,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: 'rgba(15, 23, 42, 0.8)',
-                    color: '#FFFFFF',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+          {/* Composer Toolbar: Photo, Video, Link & Submit */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', flex: 1 }}>
+              <input ref={imageInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handlePickImage} />
+              <input ref={videoInputRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={handlePickVideo} />
 
-        {/* Composer Toolbar: Photo, Video, Link & Submit */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.65rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', flex: 1 }}>
-            <input ref={imageInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handlePickImage} />
-            <input ref={videoInputRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={handlePickVideo} />
-
-            <button
-              type="button"
-              onClick={() => imageInputRef.current?.click()}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '0.45rem 0.75rem',
-                borderRadius: '8px',
-                border: '1px solid #D1D5DB',
-                background: imageFile ? '#ECFDF5' : '#F8FAFC',
-                color: imageFile ? '#065F46' : '#334155',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <ImageIcon size={15} /> {imageFile ? 'Change Photo' : 'Photo'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => videoInputRef.current?.click()}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '0.45rem 0.75rem',
-                borderRadius: '8px',
-                border: '1px solid #D1D5DB',
-                background: videoFile ? '#EFF6FF' : '#F8FAFC',
-                color: videoFile ? '#1D4ED8' : '#334155',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <Video size={15} /> {videoFile ? 'Change Video' : 'Video'}
-            </button>
-
-            <div style={{ position: 'relative', flex: 1, minWidth: '170px', maxWidth: '280px' }}>
-              <Link2
-                size={14}
-                color="#6B7280"
-                style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }}
-              />
-              <input
-                type="url"
-                placeholder="Optional link (https://...)"
-                value={linkUrl}
-                onChange={(e) => setLinkUrl(e.target.value)}
+              <button
+                type="button"
+                onClick={() => imageInputRef.current?.click()}
                 style={{
-                  width: '100%',
-                  padding: '0.43rem 0.65rem 0.43rem 1.8rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '0.45rem 0.75rem',
                   borderRadius: '8px',
                   border: '1px solid #D1D5DB',
-                  fontSize: '0.78rem',
+                  background: imageFile ? '#ECFDF5' : '#F8FAFC',
+                  color: imageFile ? '#065F46' : '#334155',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
                 }}
-              />
-            </div>
-          </div>
+              >
+                <ImageIcon size={15} /> {imageFile ? 'Change Photo' : 'Photo'}
+              </button>
 
-          <button
-            type="submit"
-            disabled={posting || !canPost}
-            style={{
-              background: '#1B4332',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '10px',
-              padding: '0.58rem 1.15rem',
-              fontSize: '0.84rem',
-              fontWeight: 700,
-              cursor: posting || !canPost ? 'not-allowed' : 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              opacity: posting || !canPost ? 0.6 : 1,
-            }}
-          >
-            <Send size={15} /> {posting ? 'Posting...' : 'Post'}
-          </button>
-        </div>
-      </form>
+              <button
+                type="button"
+                onClick={() => videoInputRef.current?.click()}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: '8px',
+                  border: '1px solid #D1D5DB',
+                  background: videoFile ? '#EFF6FF' : '#F8FAFC',
+                  color: videoFile ? '#1D4ED8' : '#334155',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                <Video size={15} /> {videoFile ? 'Change Video' : 'Video'}
+              </button>
+
+              <div style={{ position: 'relative', flex: 1, minWidth: '170px', maxWidth: '280px' }}>
+                <Link2
+                  size={14}
+                  color="#6B7280"
+                  style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }}
+                />
+                <input
+                  type="url"
+                  placeholder="Optional link (https://...)"
+                  value={linkUrl}
+                  onChange={(e) => setLinkUrl(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '0.43rem 0.65rem 0.43rem 1.8rem',
+                    borderRadius: '8px',
+                    border: '1px solid #D1D5DB',
+                    fontSize: '0.78rem',
+                  }}
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={posting || !canPost}
+              style={{
+                background: '#1B4332',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '0.58rem 1.15rem',
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                cursor: posting || !canPost ? 'not-allowed' : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                opacity: posting || !canPost ? 0.6 : 1,
+              }}
+            >
+              <Send size={15} /> {posting ? 'Posting...' : 'Post'}
+            </button>
+          </div>
+        </form>
       )}
 
       {/* Posts Feed */}

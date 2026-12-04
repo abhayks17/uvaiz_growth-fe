@@ -14,7 +14,7 @@ export default function PupaLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  const apiBase = import.meta.env.VITE_API_BASE_URL || 'https://uvaiz-growth-be.onrender.com/api';
   const isSpectatorCode = email.trim().toUpperCase().startsWith('SPEC-');
 
   useEffect(() => {
