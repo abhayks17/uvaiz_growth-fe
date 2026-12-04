@@ -251,8 +251,15 @@ export default function AdminPupaLayout() {
           >
             <Menu size={22} />
           </button>
-          <span style={{ fontWeight: 900, fontSize: '1.05rem', letterSpacing: '0.06em', color: '#1B4332' }}>
-            PUPA Admin
+          <span style={{ fontWeight: 900, fontSize: '1.05rem', letterSpacing: '0.02em', color: '#1B4332' }}>
+            {(() => {
+              try {
+                const stored = JSON.parse(localStorage.getItem('user') || '{}');
+                return (stored?.name || '').trim() || 'Admin';
+              } catch {
+                return 'Admin';
+              }
+            })()}
           </span>
           <div style={{ width: 24 }} />
         </div>

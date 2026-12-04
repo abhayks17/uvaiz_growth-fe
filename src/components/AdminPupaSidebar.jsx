@@ -10,6 +10,15 @@ import {
 export default function AdminPupaSidebar({ activeSection, onSelectSection, mobileOpen, onCloseMobile }) {
   const navigate = useNavigate();
 
+  const adminName = (() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('user') || '{}');
+      return (stored?.name || '').trim() || 'Admin';
+    } catch {
+      return 'Admin';
+    }
+  })();
+
   const handleSelect = (sec) => {
     onSelectSection(sec);
     if (onCloseMobile) onCloseMobile();
@@ -28,10 +37,10 @@ export default function AdminPupaSidebar({ activeSection, onSelectSection, mobil
       )}
       <aside className={`donezo-sidebar ${mobileOpen ? 'mobile-open' : ''}`}>
         <div>
-          {/* Brand Title (no logo image) */}
+          {/* Admin Brand Title */}
           <div className="donezo-sidebar-brand" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px', paddingBottom: '1.25rem' }}>
-            <div style={{ fontSize: '1.35rem', fontWeight: 900, letterSpacing: '0.06em', color: '#1B4332' }}>
-              PUPA
+            <div style={{ fontSize: '1.25rem', fontWeight: 900, letterSpacing: '0.02em', color: '#1B4332', wordBreak: 'break-word' }}>
+              {adminName}
             </div>
             <div style={{ fontSize: '0.75rem', color: '#1B4332', fontWeight: 800, background: '#D8F3DC', padding: '2px 8px', borderRadius: '6px' }}>
               Admin Transformation Panel
