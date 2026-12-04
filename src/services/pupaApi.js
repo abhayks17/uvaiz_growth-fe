@@ -1,7 +1,7 @@
 import axios from 'axios';
 import * as XLSX from 'xlsx';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://uvaiz-growth-be.onrender.com/api';
+const API_BASE = 'https://uvaiz-growth-be.onrender.com/api';
 
 export const DEFAULT_PUPA_DIVISIONS = [
   'Senior managers',
