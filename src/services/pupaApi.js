@@ -93,6 +93,7 @@ const getAuthHeaders = () => {
 export const pupaApi = {
   // --- Auth APIs ---
   login: (data) => axios.post(`${API_BASE}/auth/login`, data),
+  getMe: () => axios.get(`${API_BASE}/auth/me`, getAuthHeaders()),
 
   // --- Admin Organization APIs ---
   getOrganizations: () => axios.get(`${API_BASE}/pupa/admin/organizations`, getAuthHeaders()),

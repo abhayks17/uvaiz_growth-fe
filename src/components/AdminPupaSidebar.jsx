@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -6,18 +6,43 @@ import {
   Users,
   LogOut,
 } from 'lucide-react';
+import pupaApi from '../services/pupaApi';
 
 export default function AdminPupaSidebar({ activeSection, onSelectSection, mobileOpen, onCloseMobile }) {
   const navigate = useNavigate();
 
-  const adminName = (() => {
+  const [adminName, setAdminName] = useState(() => {
     try {
       const stored = JSON.parse(localStorage.getItem('user') || '{}');
       return (stored?.name || '').trim() || 'Admin';
     } catch {
       return 'Admin';
     }
-  })();
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    pupaApi
+      .getMe()
+      .then((res) => {
+        const freshUser = res.data?.user;
+        if (!mounted || !freshUser) return;
+        const freshName = (freshUser.name || '').trim();
+        if (freshName) {
+          setAdminName(freshName);
+          try {
+            const stored = JSON.parse(localStorage.getItem('user') || '{}');
+            localStorage.setItem('user', JSON.stringify({ ...stored, name: freshName }));
+          } catch {
+            // ignore storage errors
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleSelect = (sec) => {
     onSelectSection(sec);
