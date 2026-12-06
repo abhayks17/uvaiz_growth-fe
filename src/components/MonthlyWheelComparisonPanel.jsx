@@ -8,7 +8,17 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { Calendar, TrendingUp, Layers, Sparkles, ArrowRight } from 'lucide-react';
+import {
+  Calendar,
+  TrendingUp,
+  Sparkles,
+  ArrowRight,
+  ArrowLeftRight,
+  Award,
+  Target,
+  Zap,
+  SlidersHorizontal,
+} from 'lucide-react';
 import WheelOfLifeChart from './WheelOfLifeChart';
 import ProgressionChart from './ProgressionChart';
 import { wheelOfLifeDimensions } from '../data/qns.js';
@@ -54,13 +64,20 @@ const computeAvg = (dims) => {
   return Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1));
 };
 
+const getScoreStatus = (score) => {
+  if (score >= 8.5) return { label: 'Flourishing', bg: '#DCFCE7', color: '#15803D' };
+  if (score >= 7.0) return { label: 'Strong', bg: '#ECFDF5', color: '#047857' };
+  if (score >= 5.0) return { label: 'Steady', bg: '#FEF3C7', color: '#B45309' };
+  return { label: 'Focus Area', bg: '#FEE2E2', color: '#B91C1C' };
+};
+
 export default function MonthlyWheelComparisonPanel({
   monthlySubmissions = {},
   allSubmissions = [],
   defaultMonth = '',
   compact = false,
 }) {
-  // Normalize submissions into a clean month map { "YYYY-MM": { pre, post } }
+  // Normalize submissions into { "YYYY-MM": { pre, post } }
   const normalizedMonthly = useMemo(() => {
     const map = {};
     Object.entries(monthlySubmissions || {}).forEach(([m, obj]) => {
@@ -77,7 +94,7 @@ export default function MonthlyWheelComparisonPanel({
     return map;
   }, [monthlySubmissions, allSubmissions]);
 
-  // All months that have at least 1 submission, sorted ascending (chronological)
+  // Months with at least one submission
   const monthsWithDataAsc = useMemo(() => {
     return Object.keys(normalizedMonthly)
       .filter((m) => normalizedMonthly[m]?.pre || normalizedMonthly[m]?.post)
@@ -86,61 +103,57 @@ export default function MonthlyWheelComparisonPanel({
 
   const monthsWithDataDesc = useMemo(() => [...monthsWithDataAsc].reverse(), [monthsWithDataAsc]);
 
-  // All submitted tests flattened chronologically
+  // All completed tests chronologically (oldest -> newest, pre before post within month)
   const chronologicalTests = useMemo(() => {
     const list = [];
     monthsWithDataAsc.forEach((m) => {
       const mObj = normalizedMonthly[m];
       if (mObj?.pre) {
+        const dims = getSubDims(mObj.pre);
         list.push({
           id: `${m}::pre`,
           month: m,
           phase: 'pre',
           label: `${formatMonthShort(m)} Pre`,
-          shortLabel: `${formatMonthShort(m)} Pre`,
+          shortLabel: monthsWithDataAsc.length === 1 ? 'Pre' : `${formatMonthShort(m)} Pre`,
           sub: mObj.pre,
-          dimensions: getSubDims(mObj.pre),
-          avg: mObj.pre.totalAverage ?? computeAvg(getSubDims(mObj.pre)),
+          dimensions: dims,
+          avg: mObj.pre.totalAverage ?? computeAvg(dims),
         });
       }
       if (mObj?.post) {
+        const dims = getSubDims(mObj.post);
         list.push({
           id: `${m}::post`,
           month: m,
           phase: 'post',
           label: `${formatMonthShort(m)} Post`,
-          shortLabel: `${formatMonthShort(m)} Post`,
+          shortLabel: monthsWithDataAsc.length === 1 ? 'Post' : `${formatMonthShort(m)} Post`,
           sub: mObj.post,
-          dimensions: getSubDims(mObj.post),
-          avg: mObj.post.totalAverage ?? computeAvg(getSubDims(mObj.post)),
+          dimensions: dims,
+          avg: mObj.post.totalAverage ?? computeAvg(dims),
         });
       }
     });
     return list;
   }, [monthsWithDataAsc, normalizedMonthly]);
 
-  // Comparison mode: 'specific_month' (Pre vs Post of 1 month) | 'month_wise' (Cross-month)
-  const [compareMode, setCompareMode] = useState('specific_month');
-  // Chart visual: 'radar' | 'progression' | 'trend'
-  const [chartView, setChartView] = useState('radar');
-  // Selected month for 'specific_month' mode
-  const [selectedMonth, setSelectedMonth] = useState(defaultMonth || monthsWithDataDesc[0] || '');
-  // Sub-filter for 'month_wise' mode: 'latest' | 'post' | 'pre' | 'all_tests' | 'custom_pair'
-  const [monthWiseFilter, setMonthWiseFilter] = useState('latest');
-  // Custom pair IDs for 'custom_pair'
+  // Default = Combined across ALL months & ALL phases (whether 1 month or multiple months)
+  const [selectedMonth, setSelectedMonth] = useState('all'); // 'all' | 'YYYY-MM'
+  const [selectedPhase, setSelectedPhase] = useState('all'); // 'all' | 'pre' | 'post'
+  const [comparePairMode, setComparePairMode] = useState(false);
   const [pairAId, setPairAId] = useState('');
   const [pairBId, setPairBId] = useState('');
+  const [chartView, setChartView] = useState('radar'); // 'radar' | 'progression' | 'trend'
 
-  // Keep selectedMonth valid when data loads or defaultMonth changes
+  // Reset selectedMonth if the filtered month no longer exists
   useEffect(() => {
-    if (defaultMonth && normalizedMonthly[defaultMonth] && (normalizedMonthly[defaultMonth].pre || normalizedMonthly[defaultMonth].post)) {
-      setSelectedMonth(defaultMonth);
-    } else if (!selectedMonth || !monthsWithDataAsc.includes(selectedMonth)) {
-      setSelectedMonth(monthsWithDataDesc[0] || defaultMonth || '');
+    if (selectedMonth !== 'all' && !monthsWithDataAsc.includes(selectedMonth)) {
+      setSelectedMonth('all');
     }
-  }, [defaultMonth, monthsWithDataAsc, monthsWithDataDesc]);
+  }, [monthsWithDataAsc, selectedMonth]);
 
-  // Initialize custom pair selectors when tests are available
+  // Initialize head-to-head pair selectors when 2+ tests exist
   useEffect(() => {
     if (chronologicalTests.length === 0) return;
     if (!pairAId || !chronologicalTests.some((t) => t.id === pairAId)) {
@@ -151,53 +164,20 @@ export default function MonthlyWheelComparisonPanel({
     }
   }, [chronologicalTests, pairAId, pairBId]);
 
-  // If switching away from month_wise while chartView is 'trend', revert to 'progression'
-  useEffect(() => {
-    if (compareMode === 'specific_month' && chartView === 'trend') {
-      setChartView('progression');
-    }
-  }, [compareMode, chartView]);
-
-  // Build active comparison series based on mode
-  const comparisonSeries = useMemo(() => {
-    if (compareMode === 'specific_month') {
-      const mData = normalizedMonthly[selectedMonth] || { pre: null, post: null };
-      const list = [];
-      if (mData.pre) {
-        list.push({
-          key: `${selectedMonth}_pre`,
-          label: `${formatMonthShort(selectedMonth)} Pre-Assessment`,
-          shortLabel: 'Pre',
-          name: `${formatMonthShort(selectedMonth)} Pre`,
-          color: '#0284c7',
-          dimensions: getSubDims(mData.pre),
-          avg: mData.pre.totalAverage ?? computeAvg(getSubDims(mData.pre)),
-        });
-      }
-      if (mData.post) {
-        list.push({
-          key: `${selectedMonth}_post`,
-          label: `${formatMonthShort(selectedMonth)} Post-Assessment`,
-          shortLabel: 'Post',
-          name: `${formatMonthShort(selectedMonth)} Post`,
-          color: '#10b981',
-          dimensions: getSubDims(mData.post),
-          avg: mData.post.totalAverage ?? computeAvg(getSubDims(mData.post)),
-        });
-      }
-      return list;
-    }
-
-    // Month-wise mode
-    if (monthWiseFilter === 'custom_pair') {
+  // Build active series from unified filters
+  const activeSeries = useMemo(() => {
+    if (comparePairMode && chronologicalTests.length >= 2) {
       const tA = chronologicalTests.find((t) => t.id === pairAId);
       const tB = chronologicalTests.find((t) => t.id === pairBId);
       const list = [];
       if (tA) {
         list.push({
           key: `pairA_${tA.id}`,
+          id: tA.id,
+          month: tA.month,
+          phase: tA.phase,
           label: tA.label,
-          shortLabel: tA.shortLabel,
+          shortLabel: tA.label,
           name: tA.label,
           color: '#0284c7',
           dimensions: tA.dimensions,
@@ -207,8 +187,11 @@ export default function MonthlyWheelComparisonPanel({
       if (tB && tB.id !== tA?.id) {
         list.push({
           key: `pairB_${tB.id}`,
+          id: tB.id,
+          month: tB.month,
+          phase: tB.phase,
           label: tB.label,
-          shortLabel: tB.shortLabel,
+          shortLabel: tB.label,
           name: tB.label,
           color: '#10b981',
           dimensions: tB.dimensions,
@@ -218,83 +201,147 @@ export default function MonthlyWheelComparisonPanel({
       return list;
     }
 
-    if (monthWiseFilter === 'all_tests') {
-      return chronologicalTests.map((t, idx) => ({
-        key: t.id,
-        label: t.label,
-        shortLabel: t.shortLabel,
-        name: t.label,
-        color: SERIES_PALETTE[idx % SERIES_PALETTE.length],
-        dimensions: t.dimensions,
-        avg: t.avg,
-      }));
-    }
-
-    if (monthWiseFilter === 'pre') {
-      return monthsWithDataAsc
-        .filter((m) => normalizedMonthly[m]?.pre)
-        .map((m, idx) => {
-          const sub = normalizedMonthly[m].pre;
-          const dims = getSubDims(sub);
-          return {
-            key: `${m}_pre`,
-            label: `${formatMonthShort(m)} Pre`,
-            shortLabel: `${formatMonthShort(m)}`,
-            name: `${formatMonthShort(m)} (Pre)`,
-            color: SERIES_PALETTE[idx % SERIES_PALETTE.length],
-            dimensions: dims,
-            avg: sub.totalAverage ?? computeAvg(dims),
-          };
-        });
-    }
-
-    if (monthWiseFilter === 'post') {
-      return monthsWithDataAsc
-        .filter((m) => normalizedMonthly[m]?.post)
-        .map((m, idx) => {
-          const sub = normalizedMonthly[m].post;
-          const dims = getSubDims(sub);
-          return {
-            key: `${m}_post`,
-            label: `${formatMonthShort(m)} Post`,
-            shortLabel: `${formatMonthShort(m)}`,
-            name: `${formatMonthShort(m)} (Post)`,
-            color: SERIES_PALETTE[idx % SERIES_PALETTE.length],
-            dimensions: dims,
-            avg: sub.totalAverage ?? computeAvg(dims),
-          };
-        });
-    }
-
-    // 'latest': use Post if available for that month, otherwise Pre
-    return monthsWithDataAsc.map((m, idx) => {
-      const mObj = normalizedMonthly[m];
-      const usePost = Boolean(mObj?.post);
-      const sub = usePost ? mObj.post : mObj.pre;
-      const dims = getSubDims(sub);
-      const phaseTag = usePost ? 'Post' : 'Pre';
-      return {
-        key: `${m}_latest`,
-        label: `${formatMonthShort(m)} (${phaseTag})`,
-        shortLabel: `${formatMonthShort(m)}`,
-        name: `${formatMonthShort(m)} (${phaseTag})`,
-        color: SERIES_PALETTE[idx % SERIES_PALETTE.length],
-        dimensions: dims,
-        avg: sub?.totalAverage ?? computeAvg(dims),
-      };
+    const filtered = chronologicalTests.filter((t) => {
+      if (selectedMonth !== 'all' && t.month !== selectedMonth) return false;
+      if (selectedPhase !== 'all' && t.phase !== selectedPhase) return false;
+      return true;
     });
-  }, [compareMode, selectedMonth, monthWiseFilter, pairAId, pairBId, normalizedMonthly, monthsWithDataAsc, chronologicalTests]);
+
+    const singleMonthView = selectedMonth !== 'all' || monthsWithDataAsc.length === 1;
+    return filtered.map((t, idx) => ({
+      key: t.id,
+      id: t.id,
+      month: t.month,
+      phase: t.phase,
+      label: t.label,
+      shortLabel: singleMonthView ? (t.phase === 'pre' ? 'Pre' : 'Post') : t.label,
+      name: t.label,
+      color: singleMonthView
+        ? (t.phase === 'pre' ? '#0284c7' : '#10b981')
+        : SERIES_PALETTE[idx % SERIES_PALETTE.length],
+      dimensions: t.dimensions,
+      avg: t.avg,
+    }));
+  }, [comparePairMode, pairAId, pairBId, chronologicalTests, selectedMonth, selectedPhase, monthsWithDataAsc.length]);
+
+  // If Trend tab is active but fewer than 2 tests match the filter, switch back to Wheel
+  useEffect(() => {
+    if (chartView === 'trend' && activeSeries.length < 2) {
+      setChartView('radar');
+    }
+  }, [chartView, activeSeries.length]);
+
+  // Compute combined/averaged dimension scores & explainable insights across activeSeries
+  const insights = useMemo(() => {
+    const dimKeys = Object.keys(wheelOfLifeDimensions);
+    const combinedDims = {};
+
+    dimKeys.forEach((k) => {
+      const vals = activeSeries
+        .map((s) => s.dimensions?.[k])
+        .filter((v) => v !== undefined && v !== null)
+        .map(Number);
+      combinedDims[k] = vals.length > 0
+        ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1))
+        : 0;
+    });
+
+    const overallAvg = computeAvg(combinedDims);
+    const first = activeSeries[0] || null;
+    const latest = activeSeries.length > 1 ? activeSeries[activeSeries.length - 1] : null;
+    const overallDelta = first && latest ? Number((latest.avg - first.avg).toFixed(1)) : null;
+
+    let strongest = null;
+    let focus = null;
+    let biggestGain = null;
+
+    if (activeSeries.length > 0) {
+      dimKeys.forEach((k) => {
+        const val = combinedDims[k];
+        if (!strongest || val > strongest.score) {
+          strongest = { key: k, meta: wheelOfLifeDimensions[k], score: val };
+        }
+        if (!focus || val < focus.score) {
+          focus = { key: k, meta: wheelOfLifeDimensions[k], score: val };
+        }
+        if (first && latest) {
+          const fVal = Number(first.dimensions?.[k] ?? 0);
+          const lVal = Number(latest.dimensions?.[k] ?? 0);
+          const diff = Number((lVal - fVal).toFixed(1));
+          if (!biggestGain || diff > biggestGain.delta) {
+            biggestGain = { key: k, meta: wheelOfLifeDimensions[k], delta: diff, from: fVal, to: lVal };
+          }
+        }
+      });
+    }
+
+    return {
+      combinedDims,
+      overallAvg,
+      overallDelta,
+      first,
+      latest,
+      strongest,
+      focus,
+      biggestGain,
+    };
+  }, [activeSeries]);
+
+  // Plain-English explanation of what is currently displayed
+  const viewExplanation = useMemo(() => {
+    if (activeSeries.length === 0) {
+      return 'No completed evaluations match the selected filter.';
+    }
+    if (comparePairMode && activeSeries.length === 2) {
+      const [a, b] = activeSeries;
+      const diff = Number((b.avg - a.avg).toFixed(1));
+      const diffWord = diff > 0 ? `+${diff} growth` : diff < 0 ? `${diff} change` : 'no net change';
+      return `Comparing ${a.name} (${Number(a.avg).toFixed(1)}/10) vs ${b.name} (${Number(b.avg).toFixed(1)}/10) — ${diffWord}.`;
+    }
+    if (activeSeries.length === 1) {
+      const only = activeSeries[0];
+      return `Showing ${only.name} baseline across 8 life dimensions (Overall ${Number(only.avg).toFixed(1)} / 10).`;
+    }
+    const scopeText =
+      selectedMonth === 'all'
+        ? (monthsWithDataAsc.length === 1
+            ? `${formatMonthLong(monthsWithDataAsc[0])} (all completed phases)`
+            : `all ${monthsWithDataAsc.length} months`)
+        : formatMonthLong(selectedMonth);
+    const phaseText =
+      selectedPhase === 'all'
+        ? 'Pre & Post'
+        : selectedPhase === 'pre'
+          ? 'Pre only'
+          : 'Post only';
+    return `Showing combined average across ${activeSeries.length} assessments in ${scopeText} (${phaseText}).`;
+  }, [activeSeries, comparePairMode, selectedMonth, selectedPhase, monthsWithDataAsc]);
 
   const trendData = useMemo(() => {
-    return comparisonSeries.map((s) => ({
-      name: s.name || s.label,
+    return activeSeries.map((s) => ({
+      name: s.name,
       average: Number(s.avg || 0),
     }));
-  }, [comparisonSeries]);
+  }, [activeSeries]);
 
-  // Baseline vs Latest for delta breakdown
-  const firstSeries = comparisonSeries[0] || null;
-  const lastSeries = comparisonSeries.length > 1 ? comparisonSeries[comparisonSeries.length - 1] : null;
+  const wheelTitle = useMemo(() => {
+    if (comparePairMode && activeSeries.length === 2) {
+      return `${activeSeries[0].name} vs ${activeSeries[1].name}`;
+    }
+    if (selectedMonth !== 'all') {
+      const phaseSuffix = selectedPhase === 'all' ? 'Combined' : selectedPhase.toUpperCase();
+      return `${formatMonthLong(selectedMonth)} — ${phaseSuffix} Wheel`;
+    }
+    if (monthsWithDataAsc.length === 1) {
+      return `${formatMonthLong(monthsWithDataAsc[0])} — Wheel of Life`;
+    }
+    return selectedPhase === 'all'
+      ? 'Combined Wheel of Life (All Months)'
+      : `Combined ${selectedPhase.toUpperCase()} Wheel (All Months)`;
+  }, [comparePairMode, activeSeries, selectedMonth, selectedPhase, monthsWithDataAsc]);
+
+  const hasPreTests = chronologicalTests.some((t) => t.phase === 'pre');
+  const hasPostTests = chronologicalTests.some((t) => t.phase === 'post');
 
   if (monthsWithDataAsc.length === 0) {
     return (
@@ -313,23 +360,21 @@ export default function MonthlyWheelComparisonPanel({
           No Wheel of Life Submissions Yet
         </h4>
         <p style={{ margin: 0, fontSize: '0.84rem', maxWidth: '380px', marginInline: 'auto' }}>
-          Complete a monthly Pre or Post assessment to view your Wheel of Life charts and month-wise comparisons.
+          Complete a monthly Pre or Post assessment to unlock your combined Wheel of Life, insights, and comparisons.
         </p>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? '1rem' : '1.25rem' }}>
-      {/* ── Top Controls Bar: Comparison Mode + Visual Switcher ── */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? '0.95rem' : '1.15rem', width: '100%', minWidth: 0 }}>
+      {/* ── 1. Unified Filter & Visual Control Bar ── */}
       <div
         style={{
           display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '0.65rem',
-          padding: '0.65rem 0.75rem',
+          flexDirection: 'column',
+          gap: '0.7rem',
+          padding: '0.8rem 0.9rem',
           background: '#F8FAFC',
           border: '1px solid #E2E8F0',
           borderRadius: '12px',
@@ -337,309 +382,416 @@ export default function MonthlyWheelComparisonPanel({
           boxSizing: 'border-box',
         }}
       >
-        {/* Mode Toggle: Specific Month (Test-Wise) vs Month-Wise */}
-        <div style={{ display: 'flex', background: '#E2E8F0', padding: '3px', borderRadius: '10px', gap: '3px', flexWrap: 'wrap', maxWidth: '100%' }}>
-          <button
-            type="button"
-            onClick={() => setCompareMode('specific_month')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '5px',
-              border: 'none',
-              padding: '6px 10px',
-              borderRadius: '8px',
-              fontSize: '0.76rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: compareMode === 'specific_month' ? '#1B4332' : 'transparent',
-              color: compareMode === 'specific_month' ? '#FFFFFF' : '#475569',
-              transition: 'all 0.15s ease',
-              flex: '1 1 auto',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Calendar size={13} />
-            <span>Specific Month</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setCompareMode('month_wise');
-              if (chartView === 'radar') setChartView('progression');
-            }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '5px',
-              border: 'none',
-              padding: '6px 10px',
-              borderRadius: '8px',
-              fontSize: '0.76rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: compareMode === 'month_wise' ? '#1B4332' : 'transparent',
-              color: compareMode === 'month_wise' ? '#FFFFFF' : '#475569',
-              transition: 'all 0.15s ease',
-              flex: '1 1 auto',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <TrendingUp size={13} />
-            <span>Month-Wise</span>
-          </button>
-        </div>
-
-        {/* Visual Switcher */}
-        <div style={{ display: 'flex', background: '#FFFFFF', border: '1px solid #E2E8F0', padding: '3px', borderRadius: '10px', gap: '3px', flexWrap: 'wrap', maxWidth: '100%' }}>
-          <button
-            type="button"
-            onClick={() => setChartView('radar')}
-            style={{
-              border: 'none',
-              padding: '5px 11px',
-              borderRadius: '7px',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: chartView === 'radar' ? '#ECFDF5' : 'transparent',
-              color: chartView === 'radar' ? '#047857' : '#64748B',
-            }}
-          >
-            Wheel View
-          </button>
-          <button
-            type="button"
-            onClick={() => setChartView('progression')}
-            style={{
-              border: 'none',
-              padding: '5px 11px',
-              borderRadius: '7px',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: chartView === 'progression' ? '#ECFDF5' : 'transparent',
-              color: chartView === 'progression' ? '#047857' : '#64748B',
-            }}
-          >
-            Bar Comparison
-          </button>
-          {compareMode === 'month_wise' && (
-            <button
-              type="button"
-              onClick={() => setChartView('trend')}
-              style={{
-                border: 'none',
-                padding: '5px 11px',
-                borderRadius: '7px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                background: chartView === 'trend' ? '#ECFDF5' : 'transparent',
-                color: chartView === 'trend' ? '#047857' : '#64748B',
-              }}
-            >
-              Trend Line
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* ── Secondary Filter Strip (Month Selector OR Month-Wise Sub-Filters) ── */}
-      {compareMode === 'specific_month' ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginRight: '4px' }}>
-            Select Month:
-          </span>
-          {monthsWithDataDesc.map((m) => {
-            const mObj = normalizedMonthly[m] || {};
-            const isActive = selectedMonth === m;
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setSelectedMonth(m)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 12px',
-                  borderRadius: '999px',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: isActive ? '1.5px solid #1B4332' : '1px solid #E2E8F0',
-                  background: isActive ? '#E8F5E9' : '#FFFFFF',
-                  color: isActive ? '#1B4332' : '#475569',
-                }}
-              >
-                <span>{formatMonthShort(m)}</span>
-                <span style={{ fontSize: '0.68rem', opacity: 0.85, fontWeight: 600 }}>
-                  {mObj.pre && mObj.post ? 'Pre & Post' : mObj.pre ? 'Pre only' : 'Post only'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginRight: '4px' }}>
-              Compare Across Months:
-            </span>
-            {[
-              { key: 'latest', label: 'Latest per Month' },
-              { key: 'post', label: 'Post vs Post' },
-              { key: 'pre', label: 'Pre vs Pre' },
-              { key: 'all_tests', label: 'All Tests (Pre & Post)' },
-              { key: 'custom_pair', label: 'Pick Any 2 Tests' },
-            ].map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => setMonthWiseFilter(opt.key)}
-                style={{
-                  padding: '5px 11px',
-                  borderRadius: '999px',
-                  fontSize: '0.76rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: monthWiseFilter === opt.key ? '1.5px solid #1B4332' : '1px solid #E2E8F0',
-                  background: monthWiseFilter === opt.key ? '#E8F5E9' : '#FFFFFF',
-                  color: monthWiseFilter === opt.key ? '#1B4332' : '#475569',
-                }}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-
-          {monthWiseFilter === 'custom_pair' && chronologicalTests.length > 0 && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.65rem',
-                flexWrap: 'wrap',
-                padding: '0.65rem 0.85rem',
-                background: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                borderRadius: '10px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0284c7' }}>Test A:</span>
-                <select
-                  value={pairAId}
-                  onChange={(e) => setPairAId(e.target.value)}
-                  style={{
-                    padding: '5px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    color: '#0F172A',
-                    background: '#F8FAFC',
-                  }}
-                >
-                  {chronologicalTests.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.label} (Avg {t.avg}/10)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <ArrowRight size={15} color="#94A3B8" />
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10b981' }}>Test B:</span>
-                <select
-                  value={pairBId}
-                  onChange={(e) => setPairBId(e.target.value)}
-                  style={{
-                    padding: '5px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    color: '#0F172A',
-                    background: '#F8FAFC',
-                  }}
-                >
-                  {chronologicalTests.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.label} (Avg {t.avg}/10)
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ── Summary Delta Strip (when comparing 2+ points) ── */}
-      {comparisonSeries.length > 0 && (
+        {/* Row 1: Filter Header + Compare 2 + Chart View Switcher */}
         <div
           style={{
             display: 'flex',
+            justifyContent: 'space-between',
             alignItems: 'center',
-            gap: '0.75rem',
             flexWrap: 'wrap',
+            gap: '0.6rem',
           }}
         >
-          {comparisonSeries.map((s) => (
-            <div
-              key={s.key}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '6px 12px',
-                borderRadius: '10px',
-                background: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                fontSize: '0.78rem',
-              }}
-            >
-              <span style={{ width: 10, height: 10, borderRadius: '3px', background: s.color, flexShrink: 0 }} />
-              <span style={{ color: '#475569', fontWeight: 600 }}>{s.name}</span>
-              <strong style={{ color: '#0F172A', fontWeight: 800 }}>{Number(s.avg || 0).toFixed(1)} / 10</strong>
-            </div>
-          ))}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.76rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <SlidersHorizontal size={13} color="#1B4332" />
+              Filter View
+            </span>
 
-          {firstSeries && lastSeries && (() => {
-            const delta = Number((lastSeries.avg - firstSeries.avg).toFixed(1));
-            const isPos = delta > 0;
-            const isNeg = delta < 0;
-            return (
-              <div
+            {/* Phase Filter Pills (hidden during Compare 2) */}
+            {!comparePairMode && (
+              <div style={{ display: 'inline-flex', background: '#E2E8F0', padding: '3px', borderRadius: '9px', gap: '2px' }}>
+                {[
+                  { key: 'all', label: 'All (Pre + Post)' },
+                  ...(hasPreTests ? [{ key: 'pre', label: 'Pre' }] : []),
+                  ...(hasPostTests ? [{ key: 'post', label: 'Post' }] : []),
+                ].map((ph) => (
+                  <button
+                    key={ph.key}
+                    type="button"
+                    onClick={() => setSelectedPhase(ph.key)}
+                    style={{
+                      border: 'none',
+                      padding: '4px 10px',
+                      borderRadius: '7px',
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      background: selectedPhase === ph.key ? '#1B4332' : 'transparent',
+                      color: selectedPhase === ph.key ? '#FFFFFF' : '#475569',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    {ph.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Compare Any 2 Tests Toggle (when 2+ tests exist) */}
+            {chronologicalTests.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setComparePairMode((prev) => !prev)}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
-                  padding: '6px 12px',
-                  borderRadius: '10px',
-                  background: isPos ? '#ECFDF5' : isNeg ? '#FEF2F2' : '#F1F5F9',
-                  border: `1px solid ${isPos ? '#A7F3D0' : isNeg ? '#FECACA' : '#CBD5E1'}`,
-                  color: isPos ? '#047857' : isNeg ? '#B91C1C' : '#475569',
-                  fontSize: '0.78rem',
-                  fontWeight: 800,
+                  padding: '5px 10px',
+                  borderRadius: '8px',
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  border: comparePairMode ? '1.5px solid #1B4332' : '1px solid #CBD5E1',
+                  background: comparePairMode ? '#E8F5E9' : '#FFFFFF',
+                  color: comparePairMode ? '#1B4332' : '#475569',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <span>Change ({firstSeries.shortLabel} → {lastSeries.shortLabel}):</span>
-                <span>{isPos ? `+${delta}` : `${delta}`}</span>
+                <ArrowLeftRight size={13} />
+                <span>{comparePairMode ? 'Exit Compare 2' : 'Compare 2'}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Visual Switcher: Wheel | Bars | Trend */}
+          <div style={{ display: 'inline-flex', background: '#FFFFFF', border: '1px solid #E2E8F0', padding: '3px', borderRadius: '9px', gap: '3px' }}>
+            <button
+              type="button"
+              onClick={() => setChartView('radar')}
+              style={{
+                border: 'none',
+                padding: '5px 10px',
+                borderRadius: '7px',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                background: chartView === 'radar' ? '#ECFDF5' : 'transparent',
+                color: chartView === 'radar' ? '#047857' : '#64748B',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Wheel
+            </button>
+            <button
+              type="button"
+              onClick={() => setChartView('progression')}
+              style={{
+                border: 'none',
+                padding: '5px 10px',
+                borderRadius: '7px',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                background: chartView === 'progression' ? '#ECFDF5' : 'transparent',
+                color: chartView === 'progression' ? '#047857' : '#64748B',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Bars
+            </button>
+            {activeSeries.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setChartView('trend')}
+                style={{
+                  border: 'none',
+                  padding: '5px 10px',
+                  borderRadius: '7px',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  background: chartView === 'trend' ? '#ECFDF5' : 'transparent',
+                  color: chartView === 'trend' ? '#047857' : '#64748B',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Trend
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Row 2: Month Filter Chips OR Compare-2 Dropdowns */}
+        {comparePairMode && chronologicalTests.length >= 2 ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.6rem',
+              flexWrap: 'wrap',
+              paddingTop: '0.35rem',
+              borderTop: '1px solid #E2E8F0',
+            }}
+          >
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0284c7' }}>Test A:</span>
+              <select
+                value={pairAId}
+                onChange={(e) => setPairAId(e.target.value)}
+                style={{
+                  padding: '5px 10px',
+                  borderRadius: '8px',
+                  border: '1px solid #CBD5E1',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: '#0F172A',
+                  background: '#FFFFFF',
+                }}
+              >
+                {chronologicalTests.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label} (Avg {Number(t.avg).toFixed(1)}/10)
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <ArrowRight size={14} color="#94A3B8" />
+
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#10b981' }}>Test B:</span>
+              <select
+                value={pairBId}
+                onChange={(e) => setPairBId(e.target.value)}
+                style={{
+                  padding: '5px 10px',
+                  borderRadius: '8px',
+                  border: '1px solid #CBD5E1',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: '#0F172A',
+                  background: '#FFFFFF',
+                }}
+              >
+                {chronologicalTests.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label} (Avg {Number(t.avg).toFixed(1)}/10)
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              flexWrap: 'wrap',
+              paddingTop: '0.35rem',
+              borderTop: '1px solid #E2E8F0',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.74rem', fontWeight: 700, color: '#64748B', marginRight: '2px' }}>
+              <Calendar size={13} color="#059669" />
+              Month:
+            </span>
+
+            {/* All Months (Combined Default) */}
+            <button
+              type="button"
+              onClick={() => setSelectedMonth('all')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '5px 11px',
+                borderRadius: '999px',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                border: selectedMonth === 'all' ? '1.5px solid #1B4332' : '1px solid #CBD5E1',
+                background: selectedMonth === 'all' ? '#1B4332' : '#FFFFFF',
+                color: selectedMonth === 'all' ? '#FFFFFF' : '#475569',
+              }}
+            >
+              <span>{monthsWithDataAsc.length > 1 ? `All Months (${monthsWithDataAsc.length})` : 'All Combined'}</span>
+            </button>
+
+            {/* Individual Month Chips */}
+            {monthsWithDataDesc.map((m) => {
+              const mObj = normalizedMonthly[m] || {};
+              const isActive = selectedMonth === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setSelectedMonth(m)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '5px 11px',
+                    borderRadius: '999px',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    border: isActive ? '1.5px solid #1B4332' : '1px solid #E2E8F0',
+                    background: isActive ? '#E8F5E9' : '#FFFFFF',
+                    color: isActive ? '#1B4332' : '#475569',
+                  }}
+                >
+                  <span>{formatMonthShort(m)}</span>
+                  <span style={{ fontSize: '0.67rem', opacity: 0.8, fontWeight: 600 }}>
+                    {mObj.pre && mObj.post ? 'Pre & Post' : mObj.pre ? 'Pre' : 'Post'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ── 2. Explainable Context & Key Insights Strip ── */}
+      {activeSeries.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          {/* Plain-English Context Line + Included Test Chips */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+              padding: '0.65rem 0.9rem',
+              background: '#F0FDF4',
+              border: '1px solid #BBF7D0',
+              borderRadius: '10px',
+            }}
+          >
+            <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#065F46' }}>
+              {viewExplanation}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+              {activeSeries.map((s) => (
+                <span
+                  key={s.key}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '3px 9px',
+                    borderRadius: '999px',
+                    background: '#FFFFFF',
+                    border: '1px solid #D1FAE5',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    color: '#0F172A',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span style={{ width: 8, height: 8, borderRadius: '2px', background: s.color, flexShrink: 0 }} />
+                  <span>{s.name}:</span>
+                  <strong style={{ color: '#047857' }}>{Number(s.avg || 0).toFixed(1)}</strong>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* 3–4 Explainable Insight Summary Cards */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 165px), 1fr))',
+              gap: '0.65rem',
+            }}
+          >
+            {/* Card 1: Overall Combined / Active Score */}
+            <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '0.75rem 0.85rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                <TrendingUp size={13} color="#059669" />
+                <span>{activeSeries.length > 1 ? 'Combined Average' : 'Overall Score'}</span>
               </div>
-            );
-          })()}
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginTop: '4px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0F172A' }}>
+                  {insights.overallAvg.toFixed(1)}
+                  <span style={{ fontSize: '0.76rem', fontWeight: 600, color: '#94A3B8' }}> / 10</span>
+                </span>
+                {insights.overallDelta !== null && (
+                  <span
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      padding: '1px 6px',
+                      borderRadius: '999px',
+                      background: insights.overallDelta > 0 ? '#DCFCE7' : insights.overallDelta < 0 ? '#FEE2E2' : '#F1F5F9',
+                      color: insights.overallDelta > 0 ? '#15803D' : insights.overallDelta < 0 ? '#B91C1C' : '#64748B',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {insights.overallDelta > 0 ? `+${insights.overallDelta}` : insights.overallDelta}
+                  </span>
+                )}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>
+                {insights.overallDelta !== null
+                  ? `${insights.first.shortLabel} → ${insights.latest.shortLabel}`
+                  : getScoreStatus(insights.overallAvg).label}
+              </div>
+            </div>
+
+            {/* Card 2: Strongest Domain */}
+            {insights.strongest && (
+              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '0.75rem 0.85rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  <Award size={13} color="#0284c7" />
+                  <span>Strongest Area</span>
+                </div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0F172A', marginTop: '5px', lineHeight: 1.25 }}>
+                  {insights.strongest.meta?.shortName || insights.strongest.key}
+                </div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: insights.strongest.meta?.color || '#059669', marginTop: '2px' }}>
+                  {insights.strongest.score.toFixed(1)} / 10
+                </div>
+              </div>
+            )}
+
+            {/* Card 3: Top Focus Area */}
+            {insights.focus && (
+              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '0.75rem 0.85rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  <Target size={13} color="#D97706" />
+                  <span>Top Focus Area</span>
+                </div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0F172A', marginTop: '5px', lineHeight: 1.25 }}>
+                  {insights.focus.meta?.shortName || insights.focus.key}
+                </div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#B45309', marginTop: '2px' }}>
+                  {insights.focus.score.toFixed(1)} / 10 · Priority to grow
+                </div>
+              </div>
+            )}
+
+            {/* Card 4: Biggest Improvement (only when 2+ tests are in view) */}
+            {insights.biggestGain && (
+              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '11px', padding: '0.75rem 0.85rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  <Zap size={13} color="#10b981" />
+                  <span>Biggest Shift</span>
+                </div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0F172A', marginTop: '5px', lineHeight: 1.25 }}>
+                  {insights.biggestGain.meta?.shortName || insights.biggestGain.key}
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                    color: insights.biggestGain.delta > 0 ? '#047857' : insights.biggestGain.delta < 0 ? '#B91C1C' : '#64748B',
+                    marginTop: '2px',
+                  }}
+                >
+                  {insights.biggestGain.delta > 0 ? `+${insights.biggestGain.delta}` : insights.biggestGain.delta} ({insights.biggestGain.from} → {insights.biggestGain.to})
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
-      {/* ── Main Content Grid: Chart + Dimension Breakdown ── */}
-      {comparisonSeries.length === 0 ? (
+      {/* ── 3. Main Content Grid: Synchronized Chart + Explainable 8-Dimension Breakdown ── */}
+      {activeSeries.length === 0 ? (
         <div
           style={{
             padding: '2rem 1rem',
@@ -651,7 +803,7 @@ export default function MonthlyWheelComparisonPanel({
             fontSize: '0.85rem',
           }}
         >
-          No matching evaluations found for this filter. Try switching to another month or filter option.
+          No assessments match this filter. Try switching Month to <strong>All Months</strong> or Phase to <strong>All (Pre + Post)</strong>.
         </div>
       ) : (
         <div
@@ -669,17 +821,13 @@ export default function MonthlyWheelComparisonPanel({
           }
           className={compact ? undefined : 'pupa-wol-charts-grid'}
         >
-          {/* Left: Chart Render Box */}
+          {/* Left: Chart Box */}
           <div className="pupa-chart-render-box" style={{ minWidth: 0 }}>
             {chartView === 'radar' && (
               <WheelOfLifeChart
-                series={comparisonSeries}
+                series={activeSeries}
                 hideMid={true}
-                title={
-                  compareMode === 'specific_month'
-                    ? `${formatMonthLong(selectedMonth)} — Wheel of Life`
-                    : 'Month-Wise Wheel of Life'
-                }
+                title={wheelTitle}
               />
             )}
 
@@ -687,15 +835,13 @@ export default function MonthlyWheelComparisonPanel({
               <div style={{ background: '#FFFFFF', borderRadius: '14px', padding: '1rem', border: '1px solid #F1F5F9' }}>
                 <div style={{ marginBottom: '0.5rem' }}>
                   <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: '#0F172A' }}>
-                    {compareMode === 'specific_month'
-                      ? `${formatMonthLong(selectedMonth)} — Pre vs Post Dimension Comparison`
-                      : 'Month-Wise Dimension Comparison'}
+                    {wheelTitle} — Bar Comparison
                   </h4>
                   <p style={{ margin: '2px 0 0', fontSize: '0.76rem', color: '#64748B' }}>
-                    Side-by-side scores across all 8 Wheel of Life dimensions (/ 10)
+                    Side-by-side comparison across all 8 life dimensions (/ 10)
                   </p>
                 </div>
-                <ProgressionChart series={comparisonSeries} hideMid={true} />
+                <ProgressionChart series={activeSeries} hideMid={true} />
               </div>
             )}
 
@@ -703,10 +849,10 @@ export default function MonthlyWheelComparisonPanel({
               <div style={{ background: '#FFFFFF', borderRadius: '14px', padding: '1rem', border: '1px solid #F1F5F9' }}>
                 <div style={{ marginBottom: '0.75rem' }}>
                   <h4 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 800, color: '#0F172A' }}>
-                    Overall Wheel Average Progression Trend
+                    Overall Wheel Growth Trend
                   </h4>
                   <p style={{ margin: '2px 0 0', fontSize: '0.76rem', color: '#64748B' }}>
-                    Tracks average score across all 8 dimensions over time
+                    How your overall 8-dimension average changed across the filtered assessments
                   </p>
                 </div>
                 <div style={{ width: '100%', height: 320 }}>
@@ -746,32 +892,42 @@ export default function MonthlyWheelComparisonPanel({
             )}
           </div>
 
-          {/* Right: 8-Dimension Breakdown with Pre/Post or Month-to-Month Deltas */}
+          {/* Right: Explainable 8-Dimension Breakdown */}
           <div className="pupa-dimensions-breakdown" style={{ minWidth: 0 }}>
-            <h4 style={{ margin: '0 0 0.75rem', fontSize: '0.95rem', fontWeight: 800, color: '#0F172A' }}>
-              {compareMode === 'specific_month'
-                ? `${formatMonthShort(selectedMonth)} Dimension Scores`
-                : 'Dimension Comparison Breakdown'}
-            </h4>
+            <div style={{ marginBottom: '0.75rem' }}>
+              <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800, color: '#0F172A' }}>
+                {activeSeries.length > 1 ? 'Combined Dimension Breakdown' : 'Dimension Breakdown'}
+              </h4>
+              <p style={{ margin: '2px 0 0', fontSize: '0.74rem', color: '#64748B' }}>
+                {activeSeries.length > 1
+                  ? `Average across ${activeSeries.length} tests with change (${insights.first.shortLabel} → ${insights.latest.shortLabel})`
+                  : 'Score & mastery level for each of the 8 dimensions'}
+              </p>
+            </div>
+
             <div className="pupa-dimensions-list">
               {Object.keys(wheelOfLifeDimensions).map((dimKey) => {
                 const dimMeta = wheelOfLifeDimensions[dimKey];
-                const firstVal = firstSeries?.dimensions?.[dimKey] ?? null;
-                const lastVal = lastSeries?.dimensions?.[dimKey] ?? null;
-                const displayVal = lastVal !== null ? Number(lastVal) : (firstVal !== null ? Number(firstVal) : null);
-                const delta = firstVal !== null && lastVal !== null
-                  ? Number((Number(lastVal) - Number(firstVal)).toFixed(1))
-                  : null;
+                const avgVal = insights.combinedDims[dimKey] ?? 0;
+                const status = getScoreStatus(avgVal);
+                const firstVal = insights.first?.dimensions?.[dimKey];
+                const lastVal = insights.latest?.dimensions?.[dimKey];
+                const delta =
+                  insights.first && insights.latest && firstVal !== undefined && lastVal !== undefined
+                    ? Number((Number(lastVal) - Number(firstVal)).toFixed(1))
+                    : null;
 
                 return (
                   <div key={dimKey} className="pupa-dim-item">
                     <div className="pupa-dim-top" style={{ gap: '8px' }}>
-                      <span className="pupa-dim-name" style={{ minWidth: 0 }}>{dimMeta?.name || dimKey}</span>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                      <span className="pupa-dim-name" style={{ minWidth: 0 }}>
+                        {dimMeta?.name || dimKey}
+                      </span>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', flexShrink: 0, whiteSpace: 'nowrap' }}>
                         {delta !== null && (
                           <span
                             style={{
-                              fontSize: '0.7rem',
+                              fontSize: '0.68rem',
                               fontWeight: 800,
                               padding: '1px 6px',
                               borderRadius: '999px',
@@ -783,8 +939,21 @@ export default function MonthlyWheelComparisonPanel({
                             {delta > 0 ? `+${delta}` : delta}
                           </span>
                         )}
-                        <span className="pupa-dim-score" style={{ color: displayVal !== null ? 'inherit' : '#9CA3AF', whiteSpace: 'nowrap' }}>
-                          {displayVal !== null ? `${displayVal.toFixed(1)} / 10` : '—'}
+                        <span
+                          style={{
+                            fontSize: '0.66rem',
+                            fontWeight: 700,
+                            padding: '1px 6px',
+                            borderRadius: '999px',
+                            background: status.bg,
+                            color: status.color,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {status.label}
+                        </span>
+                        <span className="pupa-dim-score" style={{ whiteSpace: 'nowrap' }}>
+                          {avgVal.toFixed(1)} / 10
                         </span>
                       </div>
                     </div>
@@ -793,37 +962,27 @@ export default function MonthlyWheelComparisonPanel({
                       <div
                         className="pupa-dim-progress-fill"
                         style={{
-                          width: displayVal !== null ? `${Math.min(100, Math.max(5, displayVal * 10))}%` : '0%',
+                          width: `${Math.min(100, Math.max(5, avgVal * 10))}%`,
                           backgroundColor: dimMeta?.color || '#10b981',
                         }}
                       />
                     </div>
 
+                    {/* Transparent Score Trail of Included Tests */}
                     <div
                       className="pupa-dim-stages-row"
                       style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}
                     >
-                      {compareMode === 'specific_month' ? (
-                        <>
-                          <span>
-                            Pre:{' '}
-                            {normalizedMonthly[selectedMonth]?.pre
-                              ? Number(getSubDims(normalizedMonthly[selectedMonth].pre)?.[dimKey] ?? 0).toFixed(1)
-                              : '—'}
-                          </span>
-                          <span>
-                            Post:{' '}
-                            {normalizedMonthly[selectedMonth]?.post
-                              ? Number(getSubDims(normalizedMonthly[selectedMonth].post)?.[dimKey] ?? 0).toFixed(1)
-                              : '—'}
-                          </span>
-                        </>
-                      ) : (
-                        comparisonSeries.slice(-4).map((s) => (
-                          <span key={s.key}>
-                            {s.shortLabel}: {s.dimensions?.[dimKey] !== undefined ? Number(s.dimensions[dimKey]).toFixed(1) : '—'}
-                          </span>
-                        ))
+                      {activeSeries.slice(-4).map((s) => (
+                        <span key={s.key} style={{ whiteSpace: 'nowrap' }}>
+                          <span style={{ color: s.color, fontWeight: 700 }}>●</span>{' '}
+                          {s.shortLabel}: {s.dimensions?.[dimKey] !== undefined ? Number(s.dimensions[dimKey]).toFixed(1) : '—'}
+                        </span>
+                      ))}
+                      {activeSeries.length > 4 && (
+                        <span style={{ color: '#94A3B8', fontStyle: 'italic' }}>
+                          +{activeSeries.length - 4} earlier
+                        </span>
                       )}
                     </div>
                   </div>

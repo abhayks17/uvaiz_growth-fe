@@ -108,7 +108,7 @@ export default function AddEmployeeModal({ isOpen, onClose, onCreated, organizat
             </div>
             <div>
               <h3 className="donezo-modal-title">
-                {isGeneralClientsOrg ? 'Add General Client' : 'Add Employee'}
+                Add Client
               </h3>
               <p style={{ margin: 0, fontSize: '0.82rem', color: '#6B7280' }}>
                 {isGeneralClientsOrg
@@ -128,7 +128,7 @@ export default function AddEmployeeModal({ isOpen, onClose, onCreated, organizat
               <ShieldCheck size={32} color="#1B4332" />
             </div>
             <h4 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 0.5rem', color: '#1B4332' }}>
-              {isGeneralClientsOrg ? 'Client Onboarded!' : 'Employee Onboarded!'}
+              Client Onboarded!
             </h4>
             <p style={{ color: '#4B5563', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
               Login account has been initialized. Share credentials with the user:
@@ -319,7 +319,7 @@ export default function AddEmployeeModal({ isOpen, onClose, onCreated, organizat
                 Cancel
               </button>
               <button type="submit" className="donezo-btn-primary" disabled={loading}>
-                {loading ? 'Adding...' : isGeneralClientsOrg ? '+ Add Client' : '+ Add Employee'}
+                {loading ? 'Adding...' : '+ Add Client'}
               </button>
             </div>
           </form>

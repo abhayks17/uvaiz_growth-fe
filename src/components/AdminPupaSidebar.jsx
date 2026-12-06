@@ -38,7 +38,7 @@ export default function AdminPupaSidebar({ activeSection, onSelectSection, mobil
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       mounted = false;
     };

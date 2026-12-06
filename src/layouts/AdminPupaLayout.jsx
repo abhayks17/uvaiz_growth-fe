@@ -356,7 +356,7 @@ export default function AdminPupaLayout() {
                     Inspect participant details, reset passwords, deactivate, or delete accounts.
                   </p>
                   <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1B4332', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    View All Employees <ArrowRight size={16} />
+                    View All Clients <ArrowRight size={16} />
                   </span>
                 </div>
               </div>
@@ -1339,7 +1339,7 @@ export default function AdminPupaLayout() {
                     <input
                       type="text"
                       className="donezo-search-input"
-                      placeholder="Search employees..."
+                      placeholder="Search clients..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -1358,7 +1358,7 @@ export default function AdminPupaLayout() {
                     className="donezo-btn-primary"
                     onClick={() => setShowAddEmp(true)}
                   >
-                    <Plus size={16} /> Add Employee
+                    <Plus size={16} /> Add Client
                   </button>
                 </div>
               </div>

@@ -256,7 +256,7 @@ export default function BulkImportModal({ isOpen, onClose, onImported, organizat
               <FileSpreadsheet size={22} color="#1B4332" />
             </div>
             <div>
-              <h3 className="donezo-modal-title">Bulk Import Employees via Excel</h3>
+              <h3 className="donezo-modal-title">Bulk Import Clients via Excel</h3>
               <p style={{ margin: 0, fontSize: '0.82rem', color: '#6B7280' }}>
                 Quickly add cohorts divided into Senior managers, Managers, Team lead, Team members, or custom tiers
               </p>

@@ -412,7 +412,7 @@ export default function EmployeePupaDashboard() {
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F8FAFC' }}>
         <div style={{ textAlign: 'center', color: '#1B4332' }}>
           <Sparkles size={36} className="animate-spin" style={{ margin: '0 auto 1rem' }} />
-          <p style={{ fontWeight: 600, color: '#1B4332' }}>Loading PUPA Transformation Hub...</p>
+          <p style={{ fontWeight: 600, color: '#1B4332' }}>Loading ...</p>
         </div>
       </div>
     );
@@ -471,12 +471,12 @@ export default function EmployeePupaDashboard() {
   const activePendingPhase = isGeneralClient
     ? (activePendingMonthly?.phase || null)
     : getActivePendingPhase(
-        config,
-        employee?.division,
-        submissions,
-        employee?._id,
-        isGeneralClient
-      );
+      config,
+      employee?.division,
+      submissions,
+      employee?._id,
+      isGeneralClient
+    );
   const activePendingMonth = isGeneralClient ? (activePendingMonthly?.month || null) : null;
 
   const effectiveEvalPhase = isGeneralClient && evalPhase === 'mid' ? 'pre' : evalPhase;

@@ -199,7 +199,7 @@ export default function AdminPupaDashboard() {
             className="donezo-btn-secondary"
             onClick={() => setShowAddEmp(true)}
           >
-            <Plus size={16} /> Add Employee
+            <Plus size={16} /> Add Client
           </button>
 
           <button
@@ -395,7 +395,7 @@ export default function AdminPupaDashboard() {
                 {employees.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
-                      No employees found for this filter. Use <strong>"Import Data"</strong> or <strong>"+ Add Employee"</strong> to get started.
+                      No clients found for this filter. Use <strong>"Import Data"</strong> or <strong>"+ Add Client"</strong> to get started.
                     </td>
                   </tr>
                 ) : (
