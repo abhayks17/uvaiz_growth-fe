@@ -283,6 +283,10 @@ export const pupaApi = {
 
   // --- Admin General Clients: Client Selector, Growth Graphs & Client Space ---
   getAdminGeneralClients: (orgId) => axios.get(`${API_BASE}/pupa/admin/general/${orgId}/clients`, getAuthHeaders()),
+  getAdminGeneralDailyTaskSettings: (orgId) =>
+    axios.get(`${API_BASE}/pupa/admin/general/${orgId}/daily-task-settings`, getAuthHeaders()),
+  updateAdminGeneralDailyTaskSettings: (orgId, data) =>
+    axios.put(`${API_BASE}/pupa/admin/general/${orgId}/daily-task-settings`, data, getAuthHeaders()),
   getAdminGeneralClientTracker: (orgId, employeeId, params) =>
     axios.get(`${API_BASE}/pupa/admin/general/${orgId}/clients/${employeeId}/tracker`, { ...getAuthHeaders(), params }),
   updateAdminGeneralClientStartDate: (orgId, employeeId, data) =>

@@ -140,6 +140,7 @@ export default function GeneralClientHabitTracker({ initialSubTab = 'daily' }) {
 
   const activeCategories = report?.categories || [];
   const activeTasks = report?.tasks || [];
+  const taskLimits = report?.taskLimits || { personal: 5, professional: 5 };
   const isSubmittedToday = Boolean(report?.isSubmittedToday);
   const todayDateStr = report?.todayDateStr || new Date().toISOString().split('T')[0];
 
@@ -571,6 +572,14 @@ export default function GeneralClientHabitTracker({ initialSubTab = 'daily' }) {
               >
                 {activeCategories.map((cat, idx) => {
                   const catTasks = activeTasks.filter((t) => t.categoryKey === cat.key);
+                  const domainLimit =
+                    cat.key === 'personal'
+                      ? (taskLimits.personal || 5)
+                      : cat.key === 'professional'
+                        ? (taskLimits.professional || 5)
+                        : 5;
+                  const isLimitReached = catTasks.length >= domainLimit;
+                  const remainingSlots = Math.max(0, domainLimit - catTasks.length);
                   const catScored = catTasks
                     .map((t) => Number(scores[t.key]))
                     .filter((v) => Number.isInteger(v) && v >= 1 && v <= 10);
@@ -591,11 +600,24 @@ export default function GeneralClientHabitTracker({ initialSubTab = 'daily' }) {
                         flexDirection: 'column',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: 6 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: 6, flexWrap: 'wrap' }}>
                         <span style={{ fontWeight: 700, fontSize: '0.88rem', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span style={{ color: cat.color || '#059669' }}>●</span> {idx + 1}. {cat.name}
                         </span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span
+                            style={{
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              color: isLimitReached ? '#B45309' : '#475569',
+                              background: isLimitReached ? '#FEF3C7' : '#F1F5F9',
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              border: `1px solid ${isLimitReached ? '#FDE68A' : '#E2E8F0'}`,
+                            }}
+                          >
+                            {catTasks.length} / {domainLimit} tasks
+                          </span>
                           <span
                             style={{
                               fontSize: '0.72rem',
@@ -630,145 +652,177 @@ export default function GeneralClientHabitTracker({ initialSubTab = 'daily' }) {
 
                       {/* Clickable Task Rows */}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-                        {catTasks.map((task) => {
-                          const val = Number(scores[task.key]) || 0;
-                          const isScored = val >= 1 && val <= 10;
-                          const st = isScored ? getScoreCellStyle(val) : null;
+                        {catTasks.length === 0 ? (
+                          <div
+                            style={{
+                              padding: '1rem 0.75rem',
+                              borderRadius: '8px',
+                              border: '1px dashed #CBD5E1',
+                              background: '#FFFFFF',
+                              textAlign: 'center',
+                              color: '#64748B',
+                              fontSize: '0.78rem',
+                            }}
+                          >
+                            No tasks yet. Add up to <strong>{domainLimit}</strong> {cat.name.toLowerCase()} tasks below to track daily.
+                          </div>
+                        ) : (
+                          catTasks.map((task) => {
+                            const val = Number(scores[task.key]) || 0;
+                            const isScored = val >= 1 && val <= 10;
+                            const st = isScored ? getScoreCellStyle(val) : null;
 
-                          return (
-                            <div
-                              key={task.key}
-                              onClick={() => openMeterForTask(task, cat)}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: '8px',
-                                padding: '9px 11px',
-                                borderRadius: '8px',
-                                cursor: isSubmittedToday ? 'default' : 'pointer',
-                                background: isScored ? '#ECFDF5' : '#FFFFFF',
-                                border: isScored ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
-                                transition: 'all 0.15s ease',
-                              }}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
-                                {isScored ? (
-                                  <CheckCircle2 size={17} color="#059669" style={{ flexShrink: 0 }} />
-                                ) : (
-                                  <Circle size={17} color="#94A3B8" style={{ flexShrink: 0 }} />
-                                )}
-                                <span
-                                  style={{
-                                    fontSize: '0.83rem',
-                                    fontWeight: isScored ? 700 : 500,
-                                    color: '#0F172A',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                  }}
-                                >
-                                  {task.title}
-                                </span>
-                              </div>
-
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                                {isScored ? (
+                            return (
+                              <div
+                                key={task.key}
+                                onClick={() => openMeterForTask(task, cat)}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: '8px',
+                                  padding: '9px 11px',
+                                  borderRadius: '8px',
+                                  cursor: isSubmittedToday ? 'default' : 'pointer',
+                                  background: isScored ? '#ECFDF5' : '#FFFFFF',
+                                  border: isScored ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
+                                  transition: 'all 0.15s ease',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
+                                  {isScored ? (
+                                    <CheckCircle2 size={17} color="#059669" style={{ flexShrink: 0 }} />
+                                  ) : (
+                                    <Circle size={17} color="#94A3B8" style={{ flexShrink: 0 }} />
+                                  )}
                                   <span
                                     style={{
-                                      fontSize: '0.74rem',
-                                      fontWeight: 800,
-                                      padding: '2px 8px',
-                                      borderRadius: '999px',
-                                      background: st.background,
-                                      color: st.color,
-                                      border: `1px solid ${st.borderColor}`,
+                                      fontSize: '0.83rem',
+                                      fontWeight: isScored ? 700 : 500,
+                                      color: '#0F172A',
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
                                     }}
                                   >
-                                    {val}/10
+                                    {task.title}
                                   </span>
-                                ) : (
-                                  <span
-                                    style={{
-                                      fontSize: '0.72rem',
-                                      fontWeight: 600,
-                                      color: '#64748B',
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: 3,
-                                    }}
-                                  >
-                                    <Gauge size={13} /> Rate
-                                  </span>
-                                )}
+                                </div>
 
-                                {!task.isDefault && !isSubmittedToday && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => handleRemoveTask(task.key, task.title, e)}
-                                    title="Remove custom task"
-                                    style={{
-                                      border: 'none',
-                                      background: 'transparent',
-                                      color: '#DC2626',
-                                      cursor: 'pointer',
-                                      padding: '2px',
-                                      display: 'inline-flex',
-                                    }}
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                )}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                                  {isScored ? (
+                                    <span
+                                      style={{
+                                        fontSize: '0.74rem',
+                                        fontWeight: 800,
+                                        padding: '2px 8px',
+                                        borderRadius: '999px',
+                                        background: st.background,
+                                        color: st.color,
+                                        border: `1px solid ${st.borderColor}`,
+                                      }}
+                                    >
+                                      {val}/10
+                                    </span>
+                                  ) : (
+                                    <span
+                                      style={{
+                                        fontSize: '0.72rem',
+                                        fontWeight: 600,
+                                        color: '#64748B',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 3,
+                                      }}
+                                    >
+                                      <Gauge size={13} /> Rate
+                                    </span>
+                                  )}
+
+                                  {!task.isDefault && !isSubmittedToday && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => handleRemoveTask(task.key, task.title, e)}
+                                      title="Remove custom task"
+                                      style={{
+                                        border: 'none',
+                                        background: 'transparent',
+                                        color: '#DC2626',
+                                        cursor: 'pointer',
+                                        padding: '2px',
+                                        display: 'inline-flex',
+                                      }}
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })
+                        )}
                       </div>
 
-                      {/* Inline Add Custom Task */}
-                      <div style={{ display: 'flex', gap: '6px', marginTop: '0.75rem', paddingTop: '0.65rem', borderTop: '1px dashed #E2E8F0' }}>
-                        <input
-                          type="text"
-                          placeholder={`+ Add task under ${cat.name}...`}
-                          value={newTaskInputs[cat.key] || ''}
-                          onChange={(e) =>
-                            setNewTaskInputs((prev) => ({ ...prev, [cat.key]: e.target.value }))
-                          }
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleAddTask(cat.key);
-                            }
-                          }}
+                      {/* Inline Add Custom Task (respects admin-configured domain limit) */}
+                      {isLimitReached ? (
+                        <div
                           style={{
-                            flex: 1,
-                            padding: '6px 9px',
-                            borderRadius: '7px',
-                            border: '1px solid #CBD5E1',
-                            fontSize: '0.78rem',
-                            background: '#FFFFFF',
-                          }}
-                        />
-                        <button
-                          type="button"
-                          disabled={savingConfig || !(newTaskInputs[cat.key] || '').trim()}
-                          onClick={() => handleAddTask(cat.key)}
-                          style={{
-                            padding: '6px 10px',
-                            borderRadius: '7px',
-                            border: '1px solid #CBD5E1',
-                            background: '#FFFFFF',
-                            color: '#0F172A',
-                            fontSize: '0.76rem',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 3,
+                            marginTop: '0.75rem',
+                            paddingTop: '0.65rem',
+                            borderTop: '1px dashed #E2E8F0',
+                            fontSize: '0.75rem',
+                            color: '#B45309',
+                            fontWeight: 600,
+                            textAlign: 'center',
                           }}
                         >
-                          <Plus size={13} /> Add
-                        </button>
-                      </div>
+                          Limit reached ({catTasks.length} / {domainLimit} tasks). Remove a custom task to add another.
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', gap: '6px', marginTop: '0.75rem', paddingTop: '0.65rem', borderTop: '1px dashed #E2E8F0' }}>
+                          <input
+                            type="text"
+                            placeholder={`+ Add task (${remainingSlots} left)...`}
+                            value={newTaskInputs[cat.key] || ''}
+                            onChange={(e) =>
+                              setNewTaskInputs((prev) => ({ ...prev, [cat.key]: e.target.value }))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddTask(cat.key);
+                              }
+                            }}
+                            style={{
+                              flex: 1,
+                              padding: '6px 9px',
+                              borderRadius: '7px',
+                              border: '1px solid #CBD5E1',
+                              fontSize: '0.78rem',
+                              background: '#FFFFFF',
+                            }}
+                          />
+                          <button
+                            type="button"
+                            disabled={savingConfig || !(newTaskInputs[cat.key] || '').trim()}
+                            onClick={() => handleAddTask(cat.key)}
+                            style={{
+                              padding: '6px 10px',
+                              borderRadius: '7px',
+                              border: '1px solid #CBD5E1',
+                              background: '#FFFFFF',
+                              color: '#0F172A',
+                              fontSize: '0.76rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 3,
+                            }}
+                          >
+                            <Plus size={13} /> Add
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

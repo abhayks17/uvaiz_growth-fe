@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Search, Users, TrendingUp, RotateCw, UserPlus } from 'lucide-react';
+import { X, Search, Users, TrendingUp, RotateCw, UserPlus, Settings, Check } from 'lucide-react';
 import pupaApi from '../services/pupaApi';
 import GeneralHabitMetricsReport from './GeneralHabitMetricsReport';
 
@@ -17,6 +17,13 @@ export default function GeneralClientsAdminTracker({
   const [report, setReport] = useState(null);
   const [loadingReport, setLoadingReport] = useState(false);
 
+  // Daily Task Settings (max tasks per domain)
+  const [showTaskSettings, setShowTaskSettings] = useState(false);
+  const [taskLimits, setTaskLimits] = useState({ personal: 5, professional: 5 });
+  const [limitsDraft, setLimitsDraft] = useState({ personal: 5, professional: 5 });
+  const [savingLimits, setSavingLimits] = useState(false);
+  const [limitsSavedMsg, setLimitsSavedMsg] = useState('');
+
   const loadClients = async () => {
     if (!organization?._id) return;
     try {
@@ -25,6 +32,10 @@ export default function GeneralClientsAdminTracker({
       if (res.data?.success) {
         const list = res.data.clients || [];
         setClients(list);
+        if (res.data.taskLimits) {
+          setTaskLimits(res.data.taskLimits);
+          setLimitsDraft(res.data.taskLimits);
+        }
         if (list.length > 0 && (!selectedClientId || !list.some((c) => c._id === selectedClientId))) {
           setSelectedClientId(list[0]._id);
         }
@@ -33,6 +44,31 @@ export default function GeneralClientsAdminTracker({
       console.error('Error loading general clients:', err);
     } finally {
       setLoadingClients(false);
+    }
+  };
+
+  const handleSaveTaskLimits = async (e) => {
+    e.preventDefault();
+    if (!organization?._id || savingLimits) return;
+    const personal = Math.max(2, Math.min(30, Number(limitsDraft.personal) || 5));
+    const professional = Math.max(1, Math.min(30, Number(limitsDraft.professional) || 5));
+    try {
+      setSavingLimits(true);
+      setLimitsSavedMsg('');
+      const res = await pupaApi.updateAdminGeneralDailyTaskSettings(organization._id, {
+        personal,
+        professional,
+      });
+      if (res.data?.success && res.data.taskLimits) {
+        setTaskLimits(res.data.taskLimits);
+        setLimitsDraft(res.data.taskLimits);
+        setLimitsSavedMsg('Saved!');
+        setTimeout(() => setLimitsSavedMsg(''), 2500);
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to save daily task settings');
+    } finally {
+      setSavingLimits(false);
     }
   };
 
@@ -169,7 +205,21 @@ export default function GeneralClientsAdminTracker({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="donezo-btn-secondary"
+              onClick={() => setShowTaskSettings((prev) => !prev)}
+              style={{
+                padding: '0.45rem 0.85rem',
+                fontSize: '0.82rem',
+                background: showTaskSettings ? '#ECFDF5' : undefined,
+                borderColor: showTaskSettings ? '#059669' : undefined,
+                color: showTaskSettings ? '#047857' : undefined,
+              }}
+            >
+              <Settings size={15} /> Task Settings ({taskLimits.personal}/{taskLimits.professional})
+            </button>
             {onAddClient && (
               <button
                 type="button"
@@ -211,6 +261,91 @@ export default function GeneralClientsAdminTracker({
             </button>
           </div>
         </div>
+
+        {/* Collapsible Daily Task Settings Bar */}
+        {showTaskSettings && (
+          <form
+            onSubmit={handleSaveTaskLimits}
+            style={{
+              background: '#F0FDF4',
+              borderBottom: '1px solid #BBF7D0',
+              padding: '0.9rem 1.5rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#065F46' }}>
+                Daily Task Domain Limits (applies to all clients)
+              </div>
+              <div style={{ fontSize: '0.76rem', color: '#047857', marginTop: '2px' }}>
+                Personal always includes hardcoded <strong>READ</strong> &amp; <strong>HEALTH</strong> (so max {limitsDraft.personal || 5} allows up to {Math.max(0, (Number(limitsDraft.personal) || 5) - 2)} custom tasks). Professional allows up to {limitsDraft.professional || 5} custom tasks.
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#0F172A' }}>
+                <span>Personal Max:</span>
+                <input
+                  type="number"
+                  min={2}
+                  max={30}
+                  value={limitsDraft.personal}
+                  onChange={(e) => setLimitsDraft((prev) => ({ ...prev, personal: e.target.value }))}
+                  style={{
+                    width: '64px',
+                    padding: '5px 8px',
+                    borderRadius: '8px',
+                    border: '1px solid #86EFAC',
+                    background: '#FFFFFF',
+                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    textAlign: 'center',
+                  }}
+                />
+              </label>
+
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#0F172A' }}>
+                <span>Professional Max:</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={limitsDraft.professional}
+                  onChange={(e) => setLimitsDraft((prev) => ({ ...prev, professional: e.target.value }))}
+                  style={{
+                    width: '64px',
+                    padding: '5px 8px',
+                    borderRadius: '8px',
+                    border: '1px solid #86EFAC',
+                    background: '#FFFFFF',
+                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    textAlign: 'center',
+                  }}
+                />
+              </label>
+
+              <button
+                type="submit"
+                disabled={savingLimits}
+                className="donezo-btn-primary"
+                style={{ padding: '0.45rem 1rem', fontSize: '0.8rem' }}
+              >
+                {savingLimits ? 'Saving...' : 'Save Limits'}
+              </button>
+
+              {limitsSavedMsg && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', fontWeight: 800, color: '#047857' }}>
+                  <Check size={14} /> {limitsSavedMsg}
+                </span>
+              )}
+            </div>
+          </form>
+        )}
 
         {/* 2-Column Body: Left Client List | Right Growth Graphs */}
         <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '310px 1fr', minHeight: 0 }}>
