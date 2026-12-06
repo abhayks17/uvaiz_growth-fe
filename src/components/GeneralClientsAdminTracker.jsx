@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Search, Users, TrendingUp, RotateCw, UserPlus, Settings, Check } from 'lucide-react';
 import pupaApi from '../services/pupaApi';
 import GeneralHabitMetricsReport from './GeneralHabitMetricsReport';
+import { AdminLoader, SkeletonBox } from './AdminLoadingState';
 
 export default function GeneralClientsAdminTracker({
   organization,
@@ -382,15 +383,17 @@ export default function GeneralClientsAdminTracker({
                 />
               </div>
               <div style={{ fontSize: '0.73rem', color: '#6B7280', fontWeight: 600, marginTop: '0.5rem' }}>
-                {filteredClients.length} {filteredClients.length === 1 ? 'Client' : 'Clients'}
+                {loadingClients ? (
+                  <SkeletonBox width="70px" height="12px" radius="4px" />
+                ) : (
+                  `${filteredClients.length} ${filteredClients.length === 1 ? 'Client' : 'Clients'}`
+                )}
               </div>
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto', padding: '0.6rem' }}>
               {loadingClients ? (
-                <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
-                  Loading clients...
-                </div>
+                <AdminLoader label="Loading clients..." compact minHeight="140px" />
               ) : filteredClients.length === 0 ? (
                 <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#9CA3AF', fontSize: '0.84rem' }}>
                   <Users size={28} style={{ marginBottom: 8, opacity: 0.4 }} />
@@ -497,7 +500,11 @@ export default function GeneralClientsAdminTracker({
 
           {/* Right Panel: Selected Client 30-Day Habit Metrics & Line Graphs */}
           <div style={{ overflowY: 'auto', padding: '1.35rem' }}>
-            {!selectedClientId ? (
+            {loadingClients && !selectedClientId ? (
+              <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E5E7EB' }}>
+                <AdminLoader label="Loading clients & growth data..." minHeight="320px" />
+              </div>
+            ) : !selectedClientId ? (
               <div
                 style={{
                   height: '100%',
@@ -516,9 +523,9 @@ export default function GeneralClientsAdminTracker({
                   Their 30-day Habit Metrics strips, averages, and growth line graphs will appear here.
                 </p>
               </div>
-            ) : loadingReport ? (
-              <div style={{ padding: '4rem 1rem', textAlign: 'center', color: '#6B7280', fontWeight: 600 }}>
-                Loading client growth report...
+            ) : loadingReport || !report ? (
+              <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E5E7EB' }}>
+                <AdminLoader label="Loading client growth report..." minHeight="320px" />
               </div>
             ) : (
               <GeneralHabitMetricsReport

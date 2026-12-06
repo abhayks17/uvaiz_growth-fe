@@ -33,6 +33,7 @@ import WeeklyTasksAdminManager from '../components/WeeklyTasksAdminManager';
 import AdminFeedManager from '../components/AdminFeedManager';
 import GeneralClientsAdminTracker from '../components/GeneralClientsAdminTracker';
 import GeneralClientSpaceAdmin from '../components/GeneralClientSpaceAdmin';
+import { AdminLoader, SkeletonBox } from '../components/AdminLoadingState';
 import pupaApi, { getOrgCustomTierBadges, exportOrgEmployeesToExcel } from '../services/pupaApi';
 import '../styles/donezo.css';
 
@@ -116,7 +117,7 @@ export default function AdminPupaLayout() {
   const [empLimit, setEmpLimit] = useState(15);
   const [empTotal, setEmpTotal] = useState(0);
   const [empTotalPages, setEmpTotalPages] = useState(1);
-  const [loadingEmployees, setLoadingEmployees] = useState(false);
+  const [loadingEmployees, setLoadingEmployees] = useState(true);
 
   const [selectedDivision, setSelectedDivision] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -283,20 +284,26 @@ export default function AdminPupaLayout() {
                 <div className="donezo-card-highlight">
                   <div>
                     <span className="metric-title">Total Participants</span>
-                    <div className="metric-value">{totalEmployeesCount}</div>
+                    <div className="metric-value">
+                      {loading ? <SkeletonBox width="78px" height="34px" variant="dark" /> : totalEmployeesCount}
+                    </div>
                   </div>
                   <span className="metric-badge">Enrolled in Transformation</span>
                 </div>
 
                 <div className="donezo-metric-card">
                   <span className="metric-title">Active programs</span>
-                  <div className="metric-value">{organizations.length}</div>
+                  <div className="metric-value">
+                    {loading ? <SkeletonBox width="64px" height="34px" /> : organizations.length}
+                  </div>
                   <span className="metric-sub">Enterprise Corporate Clients</span>
                 </div>
 
                 <div className="donezo-metric-card">
                   <span className="metric-title">Completed Evaluations</span>
-                  <div className="metric-value">{totalEvaluationsCount}</div>
+                  <div className="metric-value">
+                    {loading ? <SkeletonBox width="72px" height="34px" /> : totalEvaluationsCount}
+                  </div>
                   <span className="metric-sub">Across All Phases</span>
                 </div>
               </div>
@@ -348,7 +355,7 @@ export default function AdminPupaLayout() {
                         Client Directory
                       </h3>
                       <p style={{ margin: 0, fontSize: '0.82rem', color: '#6B7280' }}>
-                        {totalEmployeesCount} Total Participants
+                        {loading ? <SkeletonBox width="110px" height="14px" radius="5px" /> : `${totalEmployeesCount} Total Participants`}
                       </p>
                     </div>
                   </div>
@@ -412,10 +419,16 @@ export default function AdminPupaLayout() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredOrganizations.length === 0 ? (
+                    {loading ? (
+                      <tr>
+                        <td colSpan={6} style={{ padding: 0 }}>
+                          <AdminLoader label="Loading programs..." minHeight="180px" />
+                        </td>
+                      </tr>
+                    ) : filteredOrganizations.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
-                          No organisations found. Click <strong>"+ Add Organisation"</strong> to create one.
+                          No programs found.
                         </td>
                       </tr>
                     ) : (
@@ -1437,10 +1450,16 @@ export default function AdminPupaLayout() {
                     </tr>
                   </thead>
                   <tbody>
-                    {employees.length === 0 ? (
+                    {loading || loadingEmployees ? (
+                      <tr>
+                        <td colSpan={7} style={{ padding: 0 }}>
+                          <AdminLoader label="Loading clients..." minHeight="200px" />
+                        </td>
+                      </tr>
+                    ) : employees.length === 0 ? (
                       <tr>
                         <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
-                          No employees found for this selection.
+                          No clients found for this selection.
                         </td>
                       </tr>
                     ) : (

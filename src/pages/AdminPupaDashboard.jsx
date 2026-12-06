@@ -21,6 +21,7 @@ import WheelOfLifeChart from '../components/WheelOfLifeChart';
 import AddOrganizationModal from '../components/AddOrganizationModal';
 import AddEmployeeModal from '../components/AddEmployeeModal';
 import BulkImportModal from '../components/BulkImportModal';
+import { AdminLoader, AdminTableLoader, MetricValueSkeleton } from '../components/AdminLoadingState';
 import '../styles/donezo.css';
 
 export default function AdminPupaDashboard() {
@@ -39,7 +40,7 @@ export default function AdminPupaDashboard() {
   const [empLimit, setEmpLimit] = useState(15);
   const [empTotal, setEmpTotal] = useState(0);
   const [empTotalPages, setEmpTotalPages] = useState(1);
-  const [loadingEmployees, setLoadingEmployees] = useState(false);
+  const [loadingEmployees, setLoadingEmployees] = useState(true);
 
   // Modals state
   const [showAddOrg, setShowAddOrg] = useState(false);
@@ -49,6 +50,7 @@ export default function AdminPupaDashboard() {
   // Analytics & Config state
   const [analyticsData, setAnalyticsData] = useState(null);
   const [evalConfig, setEvalConfig] = useState(null);
+  const [loadingAnalytics, setLoadingAnalytics] = useState(false);
   const [updatingConfig, setUpdatingConfig] = useState(false);
 
   useEffect(() => {
@@ -108,12 +110,15 @@ export default function AdminPupaDashboard() {
 
   const loadAnalytics = async (orgId) => {
     try {
+      setLoadingAnalytics(true);
       const res = await pupaApi.getEvaluationAnalytics(orgId);
       if (res.data?.success) {
         setAnalyticsData(res.data.analytics);
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoadingAnalytics(false);
     }
   };
 
@@ -218,30 +223,42 @@ export default function AdminPupaDashboard() {
         <div className="donezo-card-highlight">
           <div>
             <span className="metric-title">Total Active Participants</span>
-            <div className="metric-value">{totalEmployeesCount}</div>
+            <div className="metric-value">
+              {loading ? <MetricValueSkeleton light width={76} height={36} /> : totalEmployeesCount}
+            </div>
           </div>
-          <span className="metric-badge">5% increased from last month</span>
+          <span className="metric-badge">
+            {loading ? 'Loading data...' : '5% increased from last month'}
+          </span>
         </div>
 
         <div className="donezo-metric-card">
           <span className="metric-title">Corporate Organisations</span>
-          <div className="metric-value">{organizations.length}</div>
+          <div className="metric-value">
+            {loading ? <MetricValueSkeleton width={64} height={36} /> : organizations.length}
+          </div>
           <span className="metric-sub">Active Enterprise Clients</span>
         </div>
 
         <div className="donezo-metric-card">
           <span className="metric-title">Completed Evaluations</span>
-          <div className="metric-value">{totalEvaluationsCount}</div>
+          <div className="metric-value">
+            {loading ? <MetricValueSkeleton width={64} height={36} /> : totalEvaluationsCount}
+          </div>
           <span className="metric-sub">Across Pre, Mid & Post Assessments</span>
         </div>
 
         <div className="donezo-metric-card">
           <span className="metric-title">Selected Organisation</span>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1B4332', margin: '0.75rem 0' }}>
-            {activeOrg?.name || 'All'}
+            {loading ? <MetricValueSkeleton width={120} height={24} /> : (activeOrg?.name || 'All')}
           </div>
           <span className="metric-sub">
-            {activeOrg ? `${activeOrg.stats?.totalEmployees || 0} participants enrolled` : 'No organization selected'}
+            {loading
+              ? 'Loading organisation...'
+              : activeOrg
+                ? `${activeOrg.stats?.totalEmployees || 0} participants enrolled`
+                : 'No organization selected'}
           </span>
         </div>
       </div>
@@ -283,6 +300,13 @@ export default function AdminPupaDashboard() {
             </button>
           </div>
 
+          {loading ? (
+            <AdminLoader message="Loading programmes..." subtext="Fetching organisations and division statistics" />
+          ) : organizations.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
+              No organisations found. Click <strong>"+ Create New Organisation"</strong> to create one.
+            </div>
+          ) : (
           <div className="donezo-org-grid">
             {organizations.map((org) => {
               const isSelected = selectedOrgId === org._id;
@@ -342,6 +366,7 @@ export default function AdminPupaDashboard() {
               );
             })}
           </div>
+          )}
         </section>
       )}
 
@@ -392,7 +417,13 @@ export default function AdminPupaDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {employees.length === 0 ? (
+                {loadingEmployees ? (
+                  <AdminTableLoader
+                    colSpan={6}
+                    message="Loading clients..."
+                    subtext="Fetching participants for selected filter"
+                  />
+                ) : employees.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
                       No clients found for this filter. Use <strong>"Import Data"</strong> or <strong>"+ Add Client"</strong> to get started.
@@ -606,6 +637,11 @@ export default function AdminPupaDashboard() {
           </div>
 
           {/* Radar Chart Visual */}
+          {loading || loadingAnalytics ? (
+            <div className="donezo-panel">
+              <AdminLoader message="Loading Wheel of Life analytics..." subtext="Computing dimension averages across phases" />
+            </div>
+          ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '1.5rem' }}>
             <div className="donezo-panel">
               <WheelOfLifeChart
@@ -661,6 +697,7 @@ export default function AdminPupaDashboard() {
               </div>
             </div>
           </div>
+          )}
         </div>
       )}
 

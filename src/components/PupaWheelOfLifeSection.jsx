@@ -26,6 +26,7 @@ import WheelOfLifeChart from './WheelOfLifeChart';
 import ProgressionChart from './ProgressionChart';
 import MonthCalendarPicker from './MonthCalendarPicker';
 import MonthlyWheelComparisonPanel, { formatMonthShort, formatMonthLong } from './MonthlyWheelComparisonPanel';
+import { AdminLoader, SkeletonBox } from './AdminLoadingState';
 
 const getCurrentMonthKey = () => new Date().toISOString().slice(0, 7);
 
@@ -50,7 +51,7 @@ export default function PupaWheelOfLifeSection({
   ]);
   const [config, setConfig] = useState(null);
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [updatingPublish, setUpdatingPublish] = useState(false);
   const [expandedEmployeeId, setExpandedEmployeeId] = useState(null);
   const [viewModes, setViewModes] = useState({}); // employeeId -> 'radar' | 'progression'
@@ -1337,24 +1338,32 @@ export default function PupaWheelOfLifeSection({
         <div className="donezo-metrics-grid" style={{ marginBottom: '1.5rem' }}>
           <div className="donezo-metric-card">
             <span className="metric-title">{isGeneralClients ? 'Enrolled Clients' : 'Enrolled Participants'}</span>
-            <div className="metric-value">{totalCount}</div>
+            <div className="metric-value">
+              {loading ? <SkeletonBox width="60px" height="32px" /> : totalCount}
+            </div>
             <span className="metric-sub">
               {isGeneralClients ? 'General Clients' : `In ${activeRoleFilter === 'All' ? 'all divisions' : activeRoleFilter}`}
             </span>
           </div>
           <div className="donezo-metric-card">
             <span className="metric-title">Submitted</span>
-            <div className="metric-value" style={{ color: '#1B4332' }}>{submittedCount}</div>
+            <div className="metric-value" style={{ color: '#1B4332' }}>
+              {loading ? <SkeletonBox width="60px" height="32px" /> : submittedCount}
+            </div>
             <span className="metric-sub">Evaluations recorded</span>
           </div>
           <div className="donezo-metric-card">
             <span className="metric-title">Pending</span>
-            <div className="metric-value" style={{ color: '#D97706' }}>{totalCount - submittedCount}</div>
+            <div className="metric-value" style={{ color: '#D97706' }}>
+              {loading ? <SkeletonBox width="60px" height="32px" /> : totalCount - submittedCount}
+            </div>
             <span className="metric-sub">Awaiting completion</span>
           </div>
           <div className="donezo-metric-card">
             <span className="metric-title">Completion Rate</span>
-            <div className="metric-value">{completionRate}%</div>
+            <div className="metric-value">
+              {loading ? <SkeletonBox width="74px" height="32px" /> : `${completionRate}%`}
+            </div>
             <span className="metric-sub">Participation progress</span>
           </div>
         </div>
@@ -1386,7 +1395,11 @@ export default function PupaWheelOfLifeSection({
 
           {/* Accordion Table (Identical structure to AdminStudentEvaluation.jsx) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {results.length === 0 ? (
+            {loading ? (
+              <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E5E7EB' }}>
+                <AdminLoader label="Loading evaluations..." minHeight="200px" />
+              </div>
+            ) : results.length === 0 ? (
               <div style={{ background: '#FFFFFF', padding: '3rem', textAlign: 'center', borderRadius: '16px', color: '#9CA3AF' }}>
                 No participants found for this selection.
               </div>

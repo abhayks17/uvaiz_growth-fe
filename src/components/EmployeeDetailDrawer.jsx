@@ -22,6 +22,7 @@ import {
 import pupaApi from '../services/pupaApi';
 import MonthlyGrowthTrajectoryChart from './MonthlyGrowthTrajectoryChart';
 import GeneralHabitMetricsReport from './GeneralHabitMetricsReport';
+import { AdminLoader } from './AdminLoadingState';
 import '../styles/DetailModal.css';
 
 const VALID_DIVISIONS = ['Senior managers', 'Managers', 'Team lead', 'Team members'];
@@ -912,9 +913,7 @@ export default function EmployeeDetailDrawer({
                 <p className="dm-section-title">Client Habit Domains, Custom Tasks &amp; 30-Day Growth</p>
 
                 {trajectoryLoading ? (
-                  <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: '#6B7280', fontWeight: 600 }}>
-                    Loading client habit domains &amp; tasks...
-                  </div>
+                  <AdminLoader label="Loading client habit domains & tasks..." minHeight="180px" />
                 ) : !generalReport ? (
                   <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#9CA3AF' }}>
                     No habit tracker data available yet.

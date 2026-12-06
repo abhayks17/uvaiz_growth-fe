@@ -768,3 +768,59 @@
   }
 }
 
+/* =========================================================
+   ADMIN LOADING STATES & SHIMMER SKELETONS
+   ========================================================= */
+@keyframes donezo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes donezo-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.donezo-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #d1fae5;
+  border-top-color: #1b4332;
+  animation: donezo-spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+.donezo-spinner-sm {
+  width: 18px;
+  height: 18px;
+  border-width: 2.5px;
+}
+
+.donezo-skeleton-bar {
+  display: inline-block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: donezo-shimmer 1.35s ease-in-out infinite;
+}
+
+.donezo-skeleton-bar-light {
+  display: inline-block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.16) 25%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.16) 75%
+  );
+  background-size: 200% 100%;
+  animation: donezo-shimmer 1.35s ease-in-out infinite;
+}
+
+

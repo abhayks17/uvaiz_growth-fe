@@ -25,6 +25,7 @@ import {
   Download,
 } from 'lucide-react';
 import pupaApi, { exportOrgEmployeesToExcel } from '../services/pupaApi';
+import { AdminLoader } from './AdminLoadingState';
 import '../styles/DetailModal.css';
 
 export default function OrganizationDetailDrawer({
@@ -1285,9 +1286,7 @@ export default function OrganizationDetailDrawer({
               </div>
 
               {loadingFaculty ? (
-                <div style={{ textAlign: 'center', padding: '2.5rem 0', color: '#6B7280', fontSize: '0.9rem' }}>
-                  Loading faculty list...
-                </div>
+                <AdminLoader label="Loading faculty list..." minHeight="140px" />
               ) : facultyList.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '2.5rem 1rem', background: '#F9FAFB', borderRadius: '12px', border: '1px dashed #D1D5DB', color: '#6B7280' }}>
                   <GraduationCap size={36} color="#9CA3AF" style={{ marginBottom: '0.5rem' }} />
@@ -1444,10 +1443,16 @@ export default function OrganizationDetailDrawer({
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredEmployees.length === 0 ? (
+                    {loadingEmployees ? (
+                      <tr>
+                        <td colSpan={5} style={{ padding: 0 }}>
+                          <AdminLoader label="Loading participants..." minHeight="150px" />
+                        </td>
+                      </tr>
+                    ) : filteredEmployees.length === 0 ? (
                       <tr>
                         <td colSpan={5} style={{ textAlign: 'center', padding: '2.5rem', color: '#9CA3AF' }}>
-                          No employees found in this tier.
+                          No participants found in this tier.
                         </td>
                       </tr>
                     ) : (

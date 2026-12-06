@@ -19,6 +19,7 @@ import {
 import pupaApi, { API_ORIGIN } from '../services/pupaApi';
 import PupaVideoPlayer from './PupaVideoPlayer';
 import { compressImageFile, formatFileSize } from '../utils/mediaCompress';
+import { AdminLoader } from './AdminLoadingState';
 
 function resolveMediaUrl(url) {
   if (!url) return '';
@@ -492,9 +493,7 @@ export default function GeneralClientSpaceAdmin({ organization, isOpen, onClose 
 
             <div style={{ flex: 1, overflowY: 'auto', padding: '0.6rem' }}>
               {loadingClients ? (
-                <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#6B7280', fontSize: '0.84rem' }}>
-                  Loading clients...
-                </div>
+                <AdminLoader label="Loading clients..." compact minHeight="140px" />
               ) : filteredClients.length === 0 ? (
                 <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#9CA3AF', fontSize: '0.84rem' }}>
                   <Users size={26} style={{ opacity: 0.4, marginBottom: 6 }} />
@@ -1006,8 +1005,8 @@ export default function GeneralClientSpaceAdmin({ organization, isOpen, onClose 
 
             {/* Posts Feed */}
             {loadingPosts ? (
-              <div style={{ padding: '3rem 1rem', textAlign: 'center', color: '#6B7280' }}>
-                Loading conversation feed...
+              <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E5E7EB' }}>
+                <AdminLoader label="Loading conversation feed..." minHeight="200px" />
               </div>
             ) : posts.length === 0 ? (
               <div

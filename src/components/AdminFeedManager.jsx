@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import pupaApi from '../services/pupaApi';
 import PupaVideoPlayer from './PupaVideoPlayer';
+import { AdminLoader } from './AdminLoadingState';
 import '../styles/DetailModal.css';
 
 const TIERS = ['Senior managers', 'Managers', 'Team lead', 'Team members'];
@@ -56,7 +57,7 @@ export default function AdminFeedManager({ organization, isOpen, onClose, readOn
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [availableTiers, setAvailableTiers] = useState(TIERS);
   const [subGroups, setSubGroups] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [feedItems, setFeedItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -1618,9 +1619,7 @@ export default function AdminFeedManager({ organization, isOpen, onClose, readOn
 
           {/* Feed Posts List */}
           {loading && feedItems.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#64748B' }}>
-              Loading community feed...
-            </div>
+            <AdminLoader label="Loading community feed..." minHeight="200px" />
           ) : feedItems.length === 0 ? (
             <div
               style={{

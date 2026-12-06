@@ -36,6 +36,7 @@ import {
 import pupaApi from '../services/pupaApi';
 import MonthlyGrowthTrajectoryChart from './MonthlyGrowthTrajectoryChart';
 import MonthCalendarPicker from './MonthCalendarPicker';
+import { AdminLoader } from './AdminLoadingState';
 import '../styles/donezo.css';
 import '../styles/PupaDashboard.css';
 
@@ -78,7 +79,7 @@ export default function WeeklyTasksAdminManager({ organization, isOpen, onClose,
 
   const [selectedTier, setSelectedTier] = useState('Team members');
   const [subTab, setSubTab] = useState('trajectory'); // 'trajectory' | 'framework' | 'dailylog' | 'current' | 'history' | 'subgroups'
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [taskSets, setTaskSets] = useState([]);
   const [subGroups, setSubGroups] = useState([]);
   const [tierEmployees, setTierEmployees] = useState([]);
@@ -101,7 +102,7 @@ export default function WeeklyTasksAdminManager({ organization, isOpen, onClose,
   // Daily Submissions State
   const [dailyDate, setDailyDate] = useState(new Date().toISOString().split('T')[0]);
   const [dailyData, setDailyData] = useState([]);
-  const [dailyLoading, setDailyLoading] = useState(false);
+  const [dailyLoading, setDailyLoading] = useState(true);
   const [dailySearch, setDailySearch] = useState('');
   const [dailyPage, setDailyPage] = useState(1);
   const [dailyLimit, setDailyLimit] = useState(20);
@@ -1397,10 +1398,7 @@ export default function WeeklyTasksAdminManager({ organization, isOpen, onClose,
               </div>
 
               {dailyLoading ? (
-                <div style={{ padding: '2.5rem', textAlign: 'center', color: '#6B7280' }}>
-                  <Clock size={24} className="animate-spin" style={{ margin: '0 auto 8px', color: '#1B4332' }} />
-                  <p style={{ margin: 0, fontSize: '0.85rem' }}>Loading daily submissions...</p>
-                </div>
+                <AdminLoader label="Loading daily submissions..." minHeight="180px" />
               ) : dailyData.length === 0 ? (
                 <div style={{ padding: '2.5rem', textAlign: 'center', color: '#6B7280', background: '#FAFAFA', borderRadius: '12px' }}>
                   No employees found for this criteria.
@@ -1954,7 +1952,9 @@ export default function WeeklyTasksAdminManager({ organization, isOpen, onClose,
           {/* TAB 2: PAST SPRINTS HISTORY */}
           {subTab === 'history' && (
             <div>
-              {taskSets.length === 0 ? (
+              {loading ? (
+                <AdminLoader label="Loading past sprints..." minHeight="180px" />
+              ) : taskSets.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '3rem', color: '#9CA3AF' }}>
                   No past sprints found for {selectedTier}.
                 </div>
@@ -2972,9 +2972,7 @@ export default function WeeklyTasksAdminManager({ organization, isOpen, onClose,
             {/* Table Content */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.75rem' }}>
               {completionsLoading ? (
-                <div style={{ textAlign: 'center', padding: '3rem', color: '#6B7280' }}>
-                  Loading completion records...
-                </div>
+                <AdminLoader label="Loading completion records..." minHeight="200px" />
               ) : completionsData.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '3.5rem', color: '#9CA3AF' }}>
                   <Users size={36} style={{ margin: '0 auto 0.5rem', opacity: 0.5 }} />
