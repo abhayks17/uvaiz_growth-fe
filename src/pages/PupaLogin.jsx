@@ -18,17 +18,29 @@ export default function PupaLogin() {
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (token) {
-      try {
-        const user = JSON.parse(localStorage.getItem('user') || '{}');
-        if (user?.role) {
-          navigate(getHomePathForRole(user.role), { replace: true });
+    if (!token) return;
+    let mounted = true;
+    pupaApi
+      .getMe()
+      .then((res) => {
+        if (!mounted) return;
+        const freshUser = res.data?.user;
+        if (freshUser?.role) {
+          localStorage.setItem('user', JSON.stringify(freshUser));
+          navigate(getHomePathForRole(freshUser.role), { replace: true });
+        } else {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
         }
-      } catch {
+      })
+      .catch(() => {
+        if (!mounted) return;
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-      }
-    }
+      });
+    return () => {
+      mounted = false;
+    };
   }, [navigate]);
 
   const handleLogin = async (e) => {

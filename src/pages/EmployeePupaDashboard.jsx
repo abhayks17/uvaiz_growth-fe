@@ -304,7 +304,7 @@ export default function EmployeePupaDashboard() {
     } catch (err) {
       console.error('Error loading employee portal data:', err);
       if (err.response?.status === 401) {
-        navigate('/pupa/login');
+        navigate('/login', { replace: true });
       }
     } finally {
       setLoading(false);
@@ -401,10 +401,15 @@ export default function EmployeePupaDashboard() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await pupaApi.logout();
+    } catch {
+      // proceed with local logout
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    navigate('/pupa/login');
+    navigate('/login', { replace: true });
   };
 
   if (loading && !employeeData) {

@@ -4,6 +4,29 @@ import * as XLSX from 'xlsx';
 export const API_BASE = 'https://uvaiz-growth-be.onrender.com/api';
 export const API_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
 
+// Global response interceptor: immediately clear session & redirect to /login on 401 or disabled account
+let isRedirectingToLogin = false;
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const reqUrl = String(error?.config?.url || '');
+    const isLoginRequest = reqUrl.includes('/auth/login');
+    const isLogoutRequest = reqUrl.includes('/auth/logout');
+    const isDisabledAccount = status === 403 && Boolean(error?.response?.data?.accountDisabled);
+
+    if (!isLoginRequest && !isLogoutRequest && (status === 401 || isDisabledAccount)) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login' && !isRedirectingToLogin) {
+        isRedirectingToLogin = true;
+        window.location.replace('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const DEFAULT_PUPA_DIVISIONS = [
   'Senior managers',
   'Managers',
@@ -94,6 +117,7 @@ export const pupaApi = {
   // --- Auth APIs ---
   login: (data) => axios.post(`${API_BASE}/auth/login`, data),
   getMe: () => axios.get(`${API_BASE}/auth/me`, getAuthHeaders()),
+  logout: () => axios.post(`${API_BASE}/auth/logout`, {}, getAuthHeaders()),
 
   // --- Admin Organization APIs ---
   getOrganizations: () => axios.get(`${API_BASE}/pupa/admin/organizations`, getAuthHeaders()),

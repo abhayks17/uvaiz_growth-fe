@@ -49,7 +49,12 @@ export default function AdminPupaSidebar({ activeSection, onSelectSection, mobil
     if (onCloseMobile) onCloseMobile();
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await pupaApi.logout();
+    } catch {
+      // proceed with local logout even if network call fails
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     navigate('/login', { replace: true });

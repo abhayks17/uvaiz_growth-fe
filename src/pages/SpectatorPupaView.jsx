@@ -65,7 +65,7 @@ export default function SpectatorPupaView() {
             onClick={() => {
               localStorage.removeItem('token');
               localStorage.removeItem('user');
-              window.location.href = '/pupa/login';
+              window.location.href = '/login';
             }}
             style={{
               marginTop: '20px',
@@ -137,7 +137,7 @@ export default function SpectatorPupaView() {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    navigate('/pupa/login');
+    navigate('/login', { replace: true });
   };
 
   if (loading) {
