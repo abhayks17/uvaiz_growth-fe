@@ -8,7 +8,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { Calendar, BarChart3, CheckCircle2, Filter } from 'lucide-react';
+import { Calendar, BarChart3, CheckCircle2, Filter, Archive } from 'lucide-react';
 
 export function getScoreCellStyle(score) {
   if (score === null || score === undefined || score === '') {
@@ -49,8 +49,14 @@ export default function GeneralHabitMetricsReport({
   isClientView = false,
 }) {
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [showOldTasks, setShowOldTasks] = useState(false);
   const [fromInput, setFromInput] = useState(report?.dateRange?.from || '');
   const [toInput, setToInput] = useState(report?.dateRange?.to || '');
+
+  useEffect(() => {
+    setShowOldTasks(false);
+    setSelectedCategory('all');
+  }, [report?.client?._id]);
 
   useEffect(() => {
     if (report?.dateRange) {
@@ -71,10 +77,14 @@ export default function GeneralHabitMetricsReport({
     summary = {},
   } = report;
 
+  const activeTaskReports = taskReports.filter((t) => !t.archived);
+  const oldTaskReports = taskReports.filter((t) => Boolean(t.archived));
+  const modeTasks = showOldTasks ? oldTaskReports : activeTaskReports;
+
   const filteredTasks =
     selectedCategory === 'all'
-      ? taskReports
-      : taskReports.filter((t) => t.categoryKey === selectedCategory);
+      ? modeTasks
+      : modeTasks.filter((t) => t.categoryKey === selectedCategory);
 
   const applyPreset = (daysBack) => {
     if (!onChangeDateRange) return;
@@ -302,11 +312,19 @@ export default function GeneralHabitMetricsReport({
               cursor: 'pointer',
             }}
           >
-            All Task Charts ({taskReports.length})
+            {showOldTasks ? `All Old Tasks (${modeTasks.length})` : `All Task Charts (${modeTasks.length})`}
           </button>
 
           {categoryReports.map((cat) => {
+            const catModeTasks = modeTasks.filter((t) => t.categoryKey === cat.key);
+            if (catModeTasks.length === 0) return null;
             const isActive = selectedCategory === cat.key;
+            const scoredCatTasks = catModeTasks.filter((t) => t.average !== null && t.average !== undefined);
+            const modeCatAvg = showOldTasks
+              ? (scoredCatTasks.length > 0
+                  ? scoredCatTasks.reduce((acc, t) => acc + t.average, 0) / scoredCatTasks.length
+                  : null)
+              : cat.average;
             return (
               <button
                 key={cat.key}
@@ -328,11 +346,42 @@ export default function GeneralHabitMetricsReport({
               >
                 <span>{cat.name}</span>
                 <span style={{ opacity: 0.85 }}>
-                  ({cat.tasks?.length || 0} • Avg {cat.average !== null && cat.average !== undefined ? cat.average.toFixed(1) : '—'})
+                  ({catModeTasks.length} • Avg {modeCatAvg !== null && modeCatAvg !== undefined ? modeCatAvg.toFixed(1) : '—'})
                 </span>
               </button>
             );
           })}
+
+          {(oldTaskReports.length > 0 || showOldTasks) && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowOldTasks((prev) => !prev);
+                setSelectedCategory('all');
+              }}
+              style={{
+                marginLeft: 'auto',
+                padding: '5px 12px',
+                borderRadius: '999px',
+                border: showOldTasks ? '1.5px solid #B45309' : '1px solid #D1D5DB',
+                background: showOldTasks ? '#FEF3C7' : '#FFFFFF',
+                color: showOldTasks ? '#92400E' : '#4B5563',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <Archive size={13} />
+              <span>
+                {showOldTasks
+                  ? `Showing Old Tasks (${oldTaskReports.length}) — Back to Current`
+                  : `Show Old Tasks (${oldTaskReports.length})`}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -406,6 +455,21 @@ export default function GeneralHabitMetricsReport({
                     }}
                   >
                     <span>{task.title}</span>
+                    {task.archived && (
+                      <span
+                        style={{
+                          fontSize: '0.66rem',
+                          fontWeight: 800,
+                          padding: '2px 7px',
+                          borderRadius: '999px',
+                          background: '#FEF3C7',
+                          color: '#92400E',
+                          border: '1px solid #FDE68A',
+                        }}
+                      >
+                        Old / Deleted
+                      </span>
+                    )}
                     {!task.isDefault && (
                       <span
                         style={{
