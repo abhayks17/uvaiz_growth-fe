@@ -409,7 +409,7 @@ export default function GeneralClientHabitTracker({ initialSubTab = 'daily' }) {
               gap: 6,
             }}
           >
-            <TrendingUp size={16} /> Task Growth Charts ({report?.taskReports?.length || 0})
+            <TrendingUp size={16} /> Task Growth Charts ({(report?.taskReports || []).filter((t) => !t.archived).length})
           </button>
         </div>
 
